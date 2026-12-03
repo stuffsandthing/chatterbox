@@ -544,6 +544,13 @@ html[data-theme=light]{--bg:#f4f5f7;--panel:#fff;--text:#1c1e21;--muted:#6b7280;
 .pimg .play{position:absolute;width:64px;height:64px;border-radius:50%;border:2px solid #fff;background:rgba(0,0,0,.55);color:#fff;font-size:20px}
 .vnote{position:absolute;left:12px;right:12px;bottom:34px;text-align:center;color:#fff;font-size:13px;background:rgba(0,0,0,.7);border-radius:8px;padding:7px 10px}
 #svStage video{width:100%;height:100%;object-fit:contain;pointer-events:none}
+.cmline{background:none;border:0;padding:4px 0 0;color:var(--muted);font-size:14px;display:block}
+.clist{max-height:240px;overflow-y:auto}
+#svSheet{flex:none;max-height:55%;display:flex;flex-direction:column;background:var(--panel);color:var(--text);border-radius:14px 14px 0 0;padding:6px 14px 0;overflow-wrap:anywhere}
+#svSheet .shead{display:flex;justify-content:space-between;align-items:center}
+#svCmts{min-height:0;display:flex;flex-direction:column}
+#svCmts .clist{min-height:40px;max-height:30vh}
+#svCmts .cform{padding-bottom:4px}
 #shutter{width:66px;height:66px;border-radius:50%;background:#fff;border:5px solid var(--accent)}
 /* story viewer */
 #storyView{position:fixed;inset:0;z-index:19;background:#000;color:#fff;display:flex;flex-direction:column;align-items:center}
@@ -762,7 +769,8 @@ html[data-theme=light]{--bg:#f4f5f7;--panel:#fff;--text:#1c1e21;--muted:#6b7280;
     <div id="svBars"></div>
     <div id="svHead"><div class="av sm" id="svAv"></div><div class="t"><b id="svName"></b><small id="svWhen"></small></div><button class="sbtn" id="svClose">✕</button></div>
     <div id="svStage"></div>
-    <div id="svFoot"><div id="svCap"></div><button class="sbtn" id="svLike"></button><button class="sbtn hidden" id="svDel">🗑️</button></div>
+    <div id="svSheet" class="hidden"><div class="shead"><b>💬 Comments</b><button class="pbtn" id="svSheetClose" aria-label="Close comments">✕</button></div><div id="svCmts"></div></div>
+    <div id="svFoot"><div id="svCap"></div><button class="sbtn" id="svLike" aria-label="Heart"></button><button class="sbtn" id="svCm" aria-label="Comments"></button><button class="sbtn hidden" id="svDel">🗑️</button></div>
   </div>
 </div>
 
@@ -5304,12 +5312,29 @@ const VIDEO_MAX_SEC = 60, VIDEO_SIDE = 1280, VIDEO_BPS = 2000000, AUDIO_BPS = 96
 const VIDEO_PICK_MAX = 500 * 1048576, VIDEO_SEND_MAX = 25 * 1048576, VIDEO_KEEP = 12;     // KEEP = friends' videos saved on this device
 const isVideoFile = f => /^video\//.test(f.type) || /\.(mp4|mov|m4v|webm)$/i.test(f.name || '');
 const mmss = s => Math.floor(s / 60) + ':' + String(Math.round(s) % 60).padStart(2, '0');
-const POST_COLS = 'id,author_id,kind,media,seconds,caption,local_day,created_at,expires_at,profiles:author_id(id,username,display_name,avatar_url),post_likes(user_id),post_comments(count)';
+const POST_COLS = 'id,author_id,kind,is_public,media,seconds,caption,local_day,created_at,expires_at,profiles:author_id(id,username,display_name,avatar_url),post_likes(user_id),post_comments(count)';
 const PAGE = 8;
 
 let stories = [], posts = [], moreposts = false, myDays = new Set(), reported = new Set();
 let feedLoadedAt = 0, feedTimer = null, feedSession = 0, feedMissing = false;
 const openComments = new Set(), pvMem = new Map(), mayServeMemo = new Map();
+/* the list of posts and stories is saved on this device, so reloading doesn't download it again */
+const FRESH_MS = 15 * 60000;               // only ask the server by itself if the saved list is older than this
+let storiesAt = 0;                         // when stories were last downloaded (feedLoadedAt: posts)
+const isFresh = t => t > 0 && Date.now() - t >= 0 && Date.now() - t < FRESH_MS;
+const clean = list => list.map(({ _liking, ...p }) => p);
+function saveFeed() {
+  if (!me || !(storiesAt || feedLoadedAt)) return;
+  LS.set('feedcache', { v: 1, storiesAt, postsAt: feedLoadedAt, stories: clean(stories), posts: clean(posts.slice(0, PAGE)),
+    moreposts: moreposts || posts.length > PAGE, myDays: [...myDays], reported: [...reported] });
+}
+function restoreFeed() {
+  const c = LS.get('feedcache', null);
+  if (!c || c.v !== 1 || !Array.isArray(c.posts) || !Array.isArray(c.stories)) return;
+  stories = c.stories; posts = c.posts; moreposts = !!c.moreposts; myDays = new Set(c.myDays); reported = new Set(c.reported);
+  storiesAt = c.storiesAt || 0; feedLoadedAt = c.postsAt || 0;
+}
+const notBlocked = p => !blockedIds.has(p.author_id);
 
 const dayStr = (d = new Date()) => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
 const postPath = id => POST_PREFIX + id;
@@ -5423,6 +5448,7 @@ async function loadStories() {
   if (error) throw error;
   meter('server', JSON.stringify(data || []).length);
   stories = data || [];
+  storiesAt = Date.now(); saveFeed();
   paintFeedDot();
 }
 async function loadPosts(more) {
@@ -5440,16 +5466,21 @@ async function loadReports() {
   const { data } = await sb.from('post_reports').select('post_id');
   reported = new Set((data || []).map(r => r.post_id));
 }
-async function refreshFeed() {
-  const ses = feedSession;
+/* force = download everything again; otherwise only the parts of the saved list that are old */
+async function refreshFeed(force = true) {
+  const ses = feedSession, needStories = force || !isFresh(storiesAt), needPosts = force || !isFresh(feedLoadedAt);
+  if (!needStories && !needPosts) return;
   $('#feedRefresh').disabled = true;
   try {
-    await Promise.all([loadStories(), loadPosts(false), loadMyDays(), loadReports()]);
+    await Promise.all([...(needStories ? [loadStories(), loadMyDays()] : []), ...(needPosts ? [loadPosts(false), loadReports()] : [])]);
     if (ses !== feedSession) return;
-    feedLoadedAt = Date.now(); feedMissing = false;
+    if (needPosts) feedLoadedAt = Date.now();
+    feedMissing = false;
+    saveFeed();
     paintFeed();
   } catch (e) {
     if (ses !== feedSession) return;
+    if (feedLoadedAt) { paintFeed(); $('#feedFoot').insertAdjacentHTML('afterbegin', '<div class="err">Couldn’t check for new posts: ' + esc(feedError(e)) + '</div>'); return; }
     $('#storyRow').innerHTML = ''; $('#dailyCard').classList.add('hidden');
     $('#postList').innerHTML = '<div class="empty">' + esc(feedError(e)) + '</div>';
   } finally { $('#feedRefresh').disabled = false; }
@@ -5460,7 +5491,7 @@ const seenStories = () => new Set(LS.get('storyseen', []));
 function markSeen(id) { const a = LS.get('storyseen', []); if (!a.includes(id)) { a.push(id); LS.set('storyseen', a.slice(-600)); } }
 function storyGroups() {
   const by = new Map();
-  stories.filter(liveStory).forEach(s => { if (!by.has(s.author_id)) by.set(s.author_id, []); by.get(s.author_id).push(s); });
+  stories.filter(s => liveStory(s) && notBlocked(s)).forEach(s => { if (!by.has(s.author_id)) by.set(s.author_id, []); by.get(s.author_id).push(s); });
   const seenSet = seenStories();
   return [...by.entries()].map(([uid, list]) => ({ uid, list, who: list[0].profiles || profiles[uid] || { display_name: 'Someone' }, fresh: uid !== me.id && list.some(s => !seenSet.has(s.id)) }))
     .sort((a, b) => (b.uid === me.id) - (a.uid === me.id) || b.fresh - a.fresh || (a.list.at(-1).created_at < b.list.at(-1).created_at ? 1 : -1));
@@ -5500,10 +5531,10 @@ function postHtml(p) {
   const who = p.profiles || profiles[p.author_id] || { display_name: 'Someone' };
   const liked = p.post_likes.some(l => l.user_id === me.id);
   return `<article class="fcard" data-post="${p.id}">
-    <div class="phead">${avHtml(who)}<div class="t"><b>${esc(who.display_name)}</b><small>${esc(ago(p.created_at))}${reported.has(p.id) ? ' · 🚩 reported' : ''}</small></div><button class="pbtn" data-more title="More">⋮</button></div>
+    <div class="phead">${avHtml(who)}<div class="t"><b>${esc(who.display_name)}</b><small>${esc(ago(p.created_at))} · ${p.is_public ? '🌐 Everyone' : '👥 Contacts'}${reported.has(p.id) ? ' · 🚩 reported' : ''}</small></div><button class="pbtn" data-more title="More">⋮</button></div>
     <div class="pimg" data-img><div class="wait">Loading photo…</div></div>
-    <div class="pacts"><button data-like>${liked ? '❤️' : '🤍'} <span>${p.post_likes.length}</span></button><button data-cm>💬 <span>${p.post_comments?.[0]?.count || 0}</span></button></div>
-    <div class="pbody">${p.caption ? `<div class="cap"><b>${esc(who.display_name)}</b> ${esc(p.caption)}</div>` : ''}<div data-cmts class="hidden"></div></div>
+    <div class="pacts"><button data-like>${liked ? '❤️' : '🤍'} <span>${p.post_likes.length}</span></button><button data-cm>💬 <span>${commentCount(p)}</span></button></div>
+    <div class="pbody">${p.caption ? `<div class="cap"><b>${esc(who.display_name)}</b> ${esc(p.caption)}</div>` : ''}<button class="cmline" data-cmline>${commentLine(p)}</button><div data-cmts class="hidden"></div></div>
   </article>`;
 }
 /* a video that isn't on this device yet comes straight from another browser, with a progress figure */
@@ -5571,20 +5602,22 @@ function wirePost(card) {
   lazyLoad(box, () => fillImage(box, post));
   card.querySelector('[data-like]').onclick = () => toggleLike(post.id);
   card.querySelector('[data-cm]').onclick = () => { openComments.has(post.id) ? openComments.delete(post.id) : openComments.add(post.id); paintComments(post.id); };
+  card.querySelector('[data-cmline]').onclick = () => { openComments.add(post.id); paintComments(post.id); card.querySelector('.cform input')?.focus(); };
   card.querySelector('[data-more]').onclick = e => { e.stopPropagation(); postMenu(e.currentTarget, post); };
   if (openComments.has(post.id)) paintComments(post.id);
 }
 function paintPosts() {
   const el = $('#postList');
-  el.innerHTML = posts.length ? posts.map(postHtml).join('') + (moreposts ? '<div style="text-align:center"><button class="btn ghost" id="morePosts">Load more</button></div>' : '')
-    : '<div class="empty">No posts yet.<br>You’ll see posts from people who have added you to their contacts.</div>';
+  const shown = posts.filter(notBlocked);
+  el.innerHTML = shown.length ? shown.map(postHtml).join('') + (moreposts ? '<div style="text-align:center"><button class="btn ghost" id="morePosts">Load more</button></div>' : '')
+    : '<div class="empty">No posts yet.<br>Tap ＋ New to make the first one.</div>';
   el.querySelectorAll('[data-post]').forEach(wirePost);
   const m = $('#morePosts'); if (m) m.onclick = async () => { m.disabled = true; try { await loadPosts(true); paintPosts(); } catch (e) { alert(feedError(e)); m.disabled = false; } };
 }
 function paintFoot() {
   const m = LS.get('feedmeter', { server: 0, direct: 0 });
   const f = n => n ? fmtSize(n) : '0 KB';
-  $('#feedFoot').innerHTML = `This month on this device: <b>${f(m.server)}</b> feed data from Supabase · <b>${f(m.direct)}</b> sent device to device (free)<br>Only people in <b>your contacts</b> can see what you post.`;
+  $('#feedFoot').innerHTML = `${feedLoadedAt ? 'List checked ' + ago(feedLoadedAt) + '. Tap ↻ to check for new posts.<br>' : ''}This month on this device: <b>${f(m.server)}</b> feed data from Supabase · <b>${f(m.direct)}</b> sent device to device (free)<br><b>Posts</b>: anyone on Chatterbox can see them. <b>Stories</b>: only your contacts.`;
 }
 function paintFeed() { if (!me) return; paintStoryRow(); paintDaily(); paintPosts(); paintFoot(); paintFeedDot(); }
 
@@ -5593,12 +5626,12 @@ function openFeed() {
   $('#feedView').classList.remove('hidden');
   $('#feedNew').disabled = false;
   if (feedLoadedAt) paintFeed(); else $('#postList').innerHTML = '<div class="empty">Loading…</div>';
-  if (Date.now() - feedLoadedAt > 30000) refreshFeed();
+  refreshFeed(false);
 }
-function closeFeed() { pauseFeedVideos(); $('#feedView').classList.add('hidden'); paintFeedDot(); }
+function closeFeed() { openComments.clear(); pauseFeedVideos(); $('#feedView').classList.add('hidden'); paintFeedDot(); }
 $('#tabFeed').onclick = openFeed;
 $('#feedBack').onclick = closeFeed;
-$('#feedRefresh').onclick = refreshFeed;
+$('#feedRefresh').onclick = () => refreshFeed();
 $('#feedNew').onclick = () => openSnap('post');
 
 /* ---------- likes, comments, menu ---------- */
@@ -5615,38 +5648,69 @@ async function toggleLike(id) {
   const { error } = had ? await sb.from('post_likes').delete().eq('post_id', id).eq('user_id', me.id) : await sb.from('post_likes').insert({ post_id: id, user_id: me.id });
   if (error && !/duplicate key/i.test(error.message)) { p.post_likes = before; paint(); alert(feedError(error)); }
   p._liking = false;
+  saveFeed();
 }
 function banGuardFeed() { if (!banActive()) return false; showBanOverlay(); return true; }
-async function paintComments(id) {
-  const box = document.querySelector(`[data-post="${id}"] [data-cmts]`); if (!box) return;
-  if (!openComments.has(id)) { box.classList.add('hidden'); box.innerHTML = ''; return; }
+const commentCount = p => p.post_comments?.[0]?.count || 0;
+function setCommentCount(p, n) {
+  p.post_comments = [{ count: Math.max(0, n) }];
+  saveFeed();
+  const el = document.querySelector(`[data-post="${p.id}"] [data-cm] span`); if (el) el.textContent = commentCount(p);
+  const more = document.querySelector(`[data-post="${p.id}"] [data-cmline]`); if (more) more.textContent = commentLine(p);
+  if (viewer && viewer.list[viewer.i]?.id === p.id) paintStoryComments(p);
+}
+const commentLine = p => commentCount(p) ? `View ${commentCount(p) === 1 ? '1 comment' : 'all ' + commentCount(p) + ' comments'}` : 'Add a comment…';
+function paintComments(id) {
+  const box = document.querySelector(`[data-post="${id}"] [data-cmts]`), p = findPost(id); if (!box || !p) return;
+  const open = openComments.has(id), line = box.parentNode.querySelector('[data-cmline]');
+  line?.classList.toggle('hidden', open);
+  if (!open) { box.classList.add('hidden'); box.innerHTML = ''; return; }
   box.classList.remove('hidden');
-  if (!box.innerHTML) box.innerHTML = '<div class="muted2">Loading comments…</div>';
-  const { data, error } = await sb.from('post_comments').select('id,user_id,body,created_at,profiles:user_id(id,display_name)').eq('post_id', id).order('created_at', { ascending: false }).limit(50);
-  if (!openComments.has(id) || !box.isConnected) return;
-  if (error) { box.innerHTML = '<div class="err">' + esc(feedError(error)) + '</div>'; return; }
-  const p = findPost(id), draft = box.querySelector('input')?.value || '';
-  meter('server', JSON.stringify(data).length);
-  box.innerHTML = data.slice().reverse().map(c => `<div class="cmt"><span><b>${esc(c.profiles?.display_name || 'Someone')}</b> ${esc(c.body)}</span>${c.user_id === me.id || p.author_id === me.id || isAdmin ? `<button class="pbtn" data-dc="${c.id}" title="Delete comment">✕</button>` : ''}</div>`).join('')
-    + '<form class="cform"><input type="text" maxlength="500" placeholder="Add a comment…"><button class="btn small">Send</button></form>';
-  const count = n => { p.post_comments = [{ count: Math.max(0, (p.post_comments?.[0]?.count || 0) + n) }]; const s = document.querySelector(`[data-post="${id}"] [data-cm] span`); if (s) s.textContent = p.post_comments[0].count; };
-  const input = box.querySelector('input'); input.value = draft;
-  box.querySelector('form').onsubmit = async e => {
+  renderComments(box, p, () => openComments.has(id) && box.isConnected);
+}
+/* draws the comments for a post or a story into a box, with the form to add one */
+async function renderComments(box, p, wanted) {
+  if (!box.querySelector('form')) box.innerHTML = '<div class="clist"><div class="muted2">Loading comments…</div></div><form class="cform"><input type="text" maxlength="500" placeholder="Add a comment…" autocomplete="off"><button class="btn small">Send</button></form>';
+  const list = box.querySelector('.clist'), form = box.querySelector('form'), input = form.querySelector('input'), btn = form.querySelector('button');
+  form.onsubmit = async e => {
     e.preventDefault();
-    let body = input.value.trim(); if (!body || banGuardFeed()) return;
+    let body = input.value.trim(); if (!body || btn.disabled || banGuardFeed()) return;
     body = cleanOrBlock(body); if (body === null) return;
-    const btn = box.querySelector('form button'); btn.disabled = true;
-    const { error } = await sb.from('post_comments').insert({ post_id: id, user_id: me.id, body });
-    if (error) { btn.disabled = false; return alert(feedError(error)); }
-    input.value = ''; count(1); paintComments(id);
+    btn.disabled = true;
+    const { error } = await sb.from('post_comments').insert({ post_id: p.id, user_id: me.id, body });
+    btn.disabled = false;
+    if (error) return alert(feedError(error));
+    input.value = ''; setCommentCount(p, commentCount(p) + 1);
+    if (wanted()) renderComments(box, p, wanted);
   };
-  box.querySelectorAll('[data-dc]').forEach(b => b.onclick = async () => {
+  const { data, error } = await sb.from('post_comments').select('id,user_id,body,created_at,profiles:user_id(id,display_name)').eq('post_id', p.id).order('created_at', { ascending: false }).limit(50);
+  if (!wanted() || !list.isConnected) return;
+  if (error) { list.innerHTML = '<div class="err">' + esc(feedError(error)) + '</div>'; return; }
+  meter('server', JSON.stringify(data).length);
+  list.innerHTML = data.slice().reverse().map(c => `<div class="cmt"><span><b>${esc(c.profiles?.display_name || 'Someone')}</b> ${esc(c.body)}</span>${c.user_id === me.id || p.author_id === me.id || isAdmin ? `<button type="button" class="pbtn" data-dc="${c.id}" title="Delete comment">✕</button>` : ''}</div>`).join('')
+    || '<div class="muted2">No comments yet.</div>';
+  list.scrollTop = list.scrollHeight;
+  list.querySelectorAll('[data-dc]').forEach(b => b.onclick = async () => {
     if (!confirm('Delete this comment?')) return;
     const { error } = await sb.from('post_comments').delete().eq('id', b.dataset.dc);
     if (error) return alert(feedError(error));
-    count(-1); paintComments(id);
+    setCommentCount(p, commentCount(p) - 1);
+    if (wanted()) renderComments(box, p, wanted);
   });
 }
+/* stories: comments open in a sheet and the story waits while it's open */
+function paintStoryComments(s) { $('#svCm').textContent = '💬 ' + commentCount(s); }
+function openSheet() {
+  const s = viewer?.list[viewer.i]; if (!s) return;
+  const token = viewer.token, box = $('#svCmts');
+  viewer.sheet = true; box.innerHTML = '';
+  $('#svSheet').classList.remove('hidden');
+  renderComments(box, s, () => !!viewer && viewer.sheet && viewer.token === token);
+}
+function closeSheet() { if (viewer) viewer.sheet = false; $('#svSheet').classList.add('hidden'); $('#svCmts').innerHTML = ''; }
+$('#svCm').onclick = () => viewer?.sheet ? closeSheet() : openSheet();
+$('#svSheetClose').onclick = closeSheet;
+
 function postMenu(anchor, post) {
   const mine = post.author_id === me.id, items = [];
   if (mine || isAdmin) items.push({ icon: '🗑️', label: 'Delete', danger: true, fn: () => deletePost(post.id) });
@@ -5680,7 +5744,8 @@ async function deletePost(id) {
   if (error || !data?.length) { alert(error ? feedError(error) : 'Could not delete that.'); return false; }
   await forgetLocal(id);
   posts = posts.filter(p => p.id !== id); stories = stories.filter(p => p.id !== id);
-  await loadMyDays(); paintFeed();
+  saveFeed();
+  await loadMyDays(); saveFeed(); paintFeed();
   return true;
 }
 
@@ -5697,6 +5762,7 @@ function openStory(uid) {
 }
 function closeStory() {
   if (!viewer) return;
+  closeSheet();
   cancelAnimationFrame(viewer.raf); viewer.video?.pause(); viewer = null;
   $('#svSound')?.remove();
   $('#storyView').classList.add('hidden'); $('#svStage').innerHTML = '';
@@ -5704,11 +5770,12 @@ function closeStory() {
   paintFeedDot();
 }
 function paintStoryLike(s) {
-  const mine = s.author_id === me.id, n = s.post_likes.length;
-  $('#svLike').textContent = mine ? '❤️ ' + n : (s.post_likes.some(l => l.user_id === me.id) ? '❤️' : '🤍');
+  $('#svLike').textContent = (s.post_likes.some(l => l.user_id === me.id) ? '❤️ ' : '🤍 ') + s.post_likes.length;
+  paintStoryComments(s);
 }
 async function showStory() {
   const s = viewer.list[viewer.i], g = viewer.queue[viewer.gi], token = ++viewer.token;
+  closeSheet();
   viewer.t = 0; viewer.ready = false; viewer.video?.pause(); viewer.video = null;
   $('#svSound')?.remove();
   $('#svBars').innerHTML = viewer.list.map((_, i) => `<i><b style="width:${i < viewer.i ? 100 : 0}%"></b></i>`).join('');
@@ -5756,7 +5823,7 @@ async function showStoryVideo(s, token) {
 }
 /* the bar follows the video; holding, switching tab or opening a pop-up pauses it */
 function videoTick() {
-  const v = viewer.video, stop = viewer.held || document.hidden || !$('#modalWrap').classList.contains('hidden');
+  const v = viewer.video, stop = viewer.held || viewer.sheet || document.hidden || !$('#modalWrap').classList.contains('hidden');
   if (stop) { if (!v.paused) v.pause(); }
   else if (v.paused && !v.ended && !v._starting) {
     v._starting = true;
@@ -5781,7 +5848,7 @@ function storyTick(now) {
   if (!viewer) return;
   const dt = viewer.last ? Math.min(100, now - viewer.last) : 0; viewer.last = now;
   if (viewer.video) { videoTick(); if (viewer) viewer.raf = requestAnimationFrame(storyTick); return; }
-  if (viewer.ready && !viewer.held && !document.hidden && $('#modalWrap').classList.contains('hidden')) viewer.t += dt;
+  if (viewer.ready && !viewer.held && !viewer.sheet && !document.hidden && $('#modalWrap').classList.contains('hidden')) viewer.t += dt;
   const bar = $('#svBars').children[viewer.i]?.firstChild; if (bar) bar.style.width = Math.min(100, viewer.t / STORY_MS * 100) + '%';
   if (viewer.t >= STORY_MS) storyStep(1);
   if (viewer) viewer.raf = requestAnimationFrame(storyTick);
@@ -5791,6 +5858,7 @@ function storyTick(now) {
   stage.onpointerdown = () => { if (viewer) { down = Date.now(); viewer.held = true; } };
   stage.onpointerup = e => {
     if (!viewer) return; viewer.held = false;
+    if (viewer.sheet) return closeSheet();
     if (Date.now() - down > 300) return;                       // that was a hold-to-pause
     const r = stage.getBoundingClientRect();
     storyStep(e.clientX - r.left < r.width / 3 ? -1 : 1);
@@ -5798,10 +5866,11 @@ function storyTick(now) {
   stage.onpointercancel = stage.onpointerleave = () => { if (viewer) viewer.held = false; };
 }
 $('#svClose').onclick = closeStory;
-$('#svLike').onclick = () => { const s = viewer?.list[viewer.i]; if (s && s.author_id !== me.id) toggleLike(s.id); };
+$('#svLike').onclick = () => { const s = viewer?.list[viewer.i]; if (s) toggleLike(s.id); };
 $('#svDel').onclick = async () => { const s = viewer?.list[viewer.i]; if (!s) return; viewer.held = true; if (await deletePost(s.id)) closeStory(); else if (viewer) viewer.held = false; };
 document.addEventListener('keydown', e => {
-  if (e.key === 'Escape') { if (viewer) closeStory(); else if (snap) closeSnap(); }
+  if (e.key === 'Escape') { if (viewer?.sheet) closeSheet(); else if (viewer) closeStory(); else if (snap) closeSnap(); }
+  else if (viewer?.sheet) return;
   else if (viewer && e.key === 'ArrowRight') storyStep(1);
   else if (viewer && e.key === 'ArrowLeft') storyStep(-1);
 });
@@ -5818,9 +5887,6 @@ function openSnap(kind) {
   const s = snap = { kind, facing: 'user', stream: null, shots: [], sel: 0, camera: true, camRun: 0, used: myLiveStories(), busy: false };
   $('#snapView').classList.remove('hidden');
   $('#snapErr').textContent = '';
-  const n = contacts.length;
-  $('#snapWho').innerHTML = n ? `Visible to the <b>${n}</b> ${n === 1 ? 'person' : 'people'} in your contacts. Location data is removed from photos and videos.`
-    : 'You have no contacts yet, so only you will see this. Add friends in the <b>People</b> tab.';
   startCam();
   // check how full your story really is (you may have posted from another device)
   sb.from('posts').select('id').eq('author_id', me.id).eq('kind', 'story').gt('expires_at', new Date().toISOString()).then(({ data, error }) => {
@@ -5837,6 +5903,10 @@ function paintSnap() {
   $('#kindStory').classList.toggle('on', story);
   $('#kindPost').classList.toggle('on', !story);
   $('#snapTitle').textContent = story ? 'Add to your story' : 'New post';
+  const c = contacts.length;
+  $('#snapWho').innerHTML = (!story ? '🌐 <b>Anyone on Chatterbox</b> can see this post, including people you don’t know.'
+    : c ? `👥 Only the <b>${c}</b> ${c === 1 ? 'person' : 'people'} in your contacts can see your story.`
+    : '👥 You have no contacts yet, so only you will see your story. Add friends in the <b>People</b> tab.') + ' Location data is removed from photos and videos.';
   $('#snapCount').textContent = story ? `Your story: ${Math.min(STORY_MAX, s.used + n)} of ${STORY_MAX}` : 'A post is one photo or video.';
   const tray = $('#snapTray');
   tray.classList.toggle('hidden', !story || !n);
@@ -6068,7 +6138,7 @@ async function uploadShot(kind, shot, caption, audio, say, cancelled) {
     if (cancelled()) throw new Error('cancelled');
     const saved = await saveMine(path, sharp);
     if (!saved && shot.video && !confirm('This browser couldn’t save the video, so friends can only watch it until you close or refresh this tab. Share anyway?')) throw new Error('Video not shared.');
-    const { error } = await sb.from('posts').insert({ id, author_id: me.id, kind, caption, local_day: dayStr(), ...extra });
+    const { error } = await sb.from('posts').insert({ id, author_id: me.id, kind, is_public: kind === 'post', caption, local_day: dayStr(), ...extra });
     if (error) throw error;
     const { error: e2 } = await sb.from('post_previews').insert({ post_id: id, data: preview });
     if (e2) { await sb.from('posts').delete().eq('id', id); throw e2; }
@@ -6170,24 +6240,28 @@ let lastDot = 0;
 async function startFeed() {
   stopFeed();
   const ses = feedSession;
+  restoreFeed(); paintFeedDot(); lastDot = 0;
   try {
-    await loadMyDays();
-    if (ses !== feedSession || feedMissing) return;
-    await loadStories(); lastDot = Date.now();
-    sweepMyStories().catch(() => {});
+    if (!isFresh(storiesAt)) {
+      lastDot = Date.now();
+      await loadMyDays();
+      if (ses !== feedSession || feedMissing) return;
+      await loadStories(); saveFeed();
+    }
+    if (ses === feedSession && Date.now() - LS.get('swept', 0) > 86400000) { LS.set('swept', Date.now()); sweepMyStories().catch(() => {}); }
   } catch (e) { console.warn('[Chatterbox] feed unavailable. Run posts-setup.sql:', e.message); }
   if (ses !== feedSession) return;
   dailyCheck();
   feedTimer = setInterval(() => {
     dailyCheck();
-    if (!document.hidden && !feedMissing && !window.__lockShown && Date.now() - lastDot > 10 * 60000) { lastDot = Date.now(); loadStories().then(() => { if (feedOpen() && !viewer) paintStoryRow(); }).catch(() => {}); }
+    if (!document.hidden && !feedMissing && !window.__lockShown && !isFresh(storiesAt) && Date.now() - lastDot > FRESH_MS) { lastDot = Date.now(); loadStories().then(() => { if (feedOpen() && !viewer) paintStoryRow(); }).catch(() => {}); }
   }, 30000);
 }
 function closeFeedScreens() { pauseFeedVideos(); closeStory(); closeSnap(); closePop(); $('#feedView').classList.add('hidden'); }
 function stopFeed() {
   feedSession++; clearInterval(feedTimer); feedTimer = null;
   closeFeedScreens(); closeNote('daily');
-  stories = []; posts = []; myDays = new Set(); reported = new Set(); feedLoadedAt = 0; feedMissing = false; moreposts = false;
+  stories = []; posts = []; myDays = new Set(); reported = new Set(); feedLoadedAt = 0; storiesAt = 0; feedMissing = false; moreposts = false;
   openComments.clear(); pvMem.clear(); mayServeMemo.clear();
   $('#storyRow').innerHTML = ''; $('#postList').innerHTML = ''; $('#dailyBar').classList.add('hidden'); $('#tabFeed .newdot')?.remove();
 }
