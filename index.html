@@ -297,6 +297,17 @@ input[type=number]:focus{border-color:var(--accent)}
 .setwarn{background:rgba(220,38,38,.12);color:var(--danger);border-radius:10px;padding:10px 12px;font-size:13px;line-height:1.4;margin-top:8px}
 .setgood{color:#16a34a}
 .mutedico{margin-left:6px;font-size:12px;opacity:.7}
+/* typing indicator + favourites */
+#typingBar{display:flex;align-items:center;gap:8px;padding:5px 16px;font-size:13px;color:var(--muted);flex:none}
+.tdots{display:inline-flex;gap:3px}
+.tdots i{width:6px;height:6px;border-radius:50%;background:var(--muted);animation:tdot 1.2s infinite ease-in-out}
+.tdots i:nth-child(2){animation-delay:.15s}.tdots i:nth-child(3){animation-delay:.3s}
+@keyframes tdot{0%,60%,100%{opacity:.25;transform:translateY(0)}30%{opacity:1;transform:translateY(-3px)}}
+.row .t span.typing,#chSub.typing{color:var(--accent);font-style:italic}
+.favbtn{background:none;border:0;font-size:19px;line-height:1;cursor:pointer;color:var(--muted);padding:4px 6px;border-radius:8px;flex:none;opacity:.55}
+.favbtn:hover{opacity:1;background:var(--bg)}
+.favbtn.on{color:#f5b301;opacity:1}
+.sect{padding:9px 14px 5px;font-size:12px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);background:var(--panel);border-bottom:1px solid var(--line)}
 </style>
 </head>
 <body>
@@ -365,11 +376,13 @@ input[type=number]:focus{border-color:var(--accent)}
         <button class="btn ghost small" id="back">←</button>
         <div class="av sm" id="chAv"></div>
         <div class="t"><b id="chTitle"></b><span id="chSub"></span></div>
+        <button class="favbtn" id="favBtn" title="Add to favourites">☆</button>
         <button class="btn ghost small" id="callVoice" title="Voice call">📞</button>
         <button class="btn ghost small" id="callVideo" title="Video call">🎥</button>
         <button class="btn ghost small" id="infoBtn">Info</button>
       </div>
       <div id="msgs"></div>
+      <div id="typingBar" class="hidden"><span class="tdots"><i></i><i></i><i></i></span><span id="typingTxt"></span></div>
       <div id="upStatus" class="hidden"></div>
       <div id="limitNote" class="hidden"></div>
       <div id="pending" class="hidden"></div>
@@ -428,7 +441,7 @@ input[type=number]:focus{border-color:var(--accent)}
 <div id="banOverlay" class="hidden"><div id="banCard"></div></div>
 
 <div id="setView" class="hidden">
-  <div class="mvHead"><button class="btn ghost small" id="setBack">← Back</button><b>⚙️ Settings · Notifications</b></div>
+  <div class="mvHead"><button class="btn ghost small" id="setBack">← Back</button><b>⚙️ Settings</b></div>
   <div id="setBody"></div>
 </div>
 
@@ -607,9 +620,12 @@ async function startApp(user) {
   startBans();
   if (soundOn && !ac) $('#soundHint').classList.remove('hidden');
   paintPermHint();
+  try { loadFavs(); } catch (e) { console.warn(e); }
 }
 
 function stopApp() {
+  try { typingStop(); } catch (_) {}
+  typers = {}; favs = new Set(); favDb = false;
   stopCalls();
   if (typeof closeSettings === 'function') closeSettings();
   if (channel) { sb.removeChannel(channel); channel = null; }
@@ -670,6 +686,7 @@ function fmtLastSeen(ts) {
 }
 
 function convSub(c) {
+  const ty = typingLabel(c); if (ty) return ty;
   if (c.is_group) {
     const k = c.conversation_members.filter(m => m.user_id !== me.id && online.has(m.user_id)).length;
     return c.conversation_members.length + ' members · ' + k + ' online';
@@ -703,16 +720,24 @@ $('#tabPeople').onclick = () => setTab('people');
 
 function render() { tab === 'chats' ? renderChats() : renderPeople(); }
 
+function chatRowHtml(c) {
+  const fav = favs.has(favKeyOf(c)), ty = !!typingLabel(c);
+  return `
+    <div class="row ${c.id === activeId ? 'on' : ''} ${unread.has(c.id) ? 'unread' : ''}" data-id="${c.id}">
+      <div class="av" data-uid="${dmOther(c)}" style="${avStyle(convAvatar(c))}">${avInner(convAvatar(c), convTitle(c))}</div>
+      <div class="t"><b>${esc(convTitle(c))}${isMuted(c.id) ? '<span class="mutedico" title="Muted">🔕</span>' : ''}</b><span class="${ty ? 'typing' : ''}">${c.is_group ? 'Group · ' : ''}${esc(convSub(c))}</span></div>
+      <button class="favbtn ${fav ? 'on' : ''}" data-fav="${favKeyOf(c)}" title="${fav ? 'Remove from favourites' : 'Add to favourites'}">${fav ? '★' : '☆'}</button>
+      ${unread.has(c.id) ? '<div class="dot"></div>' : ''}
+    </div>`;
+}
 function renderChats() {
   const el = $('#list');
   if (!convs.length) { el.innerHTML = '<div class="empty">No chats yet.<br>Go to <b>People</b> to find someone, or make a group.</div>'; return; }
-  el.innerHTML = convs.map(c => `
-    <div class="row ${c.id === activeId ? 'on' : ''} ${unread.has(c.id) ? 'unread' : ''}" data-id="${c.id}">
-      <div class="av" data-uid="${dmOther(c)}" style="${avStyle(convAvatar(c))}">${avInner(convAvatar(c), convTitle(c))}</div>
-      <div class="t"><b>${esc(convTitle(c))}${isMuted(c.id) ? '<span class="mutedico" title="Muted">🔕</span>' : ''}</b><span>${c.is_group ? 'Group · ' : ''}${esc(convSub(c))}</span></div>
-      ${unread.has(c.id) ? '<div class="dot"></div>' : ''}
-    </div>`).join('');
+  const fav = convs.filter(c => favs.has(favKeyOf(c))), rest = convs.filter(c => !favs.has(favKeyOf(c)));
+  el.innerHTML = (fav.length ? '<div class="sect">★ Favourites</div>' + fav.map(chatRowHtml).join('') + (rest.length ? '<div class="sect">All chats</div>' : '') : '')
+    + rest.map(chatRowHtml).join('');
   el.querySelectorAll('.row').forEach(r => r.onclick = () => openConv(r.dataset.id));
+  el.querySelectorAll('[data-fav]').forEach(b => b.onclick = e => { e.stopPropagation(); toggleFav(b.dataset.fav); });
   refreshOnline();
 }
 
@@ -746,6 +771,7 @@ async function renderPeople() {
     }
     if (mySeq !== peopleSeq) return;
     people = [...contacts, ...blockedPeople];
+    people.sort((x, y) => (favs.has('u:' + y.id) ? 1 : 0) - (favs.has('u:' + x.id) ? 1 : 0));   // favourites first (keeps the rest in order)
     if (!people.length) { el.innerHTML = '<div class="empty">No contacts or blocked people yet.<br>Search above for a username or name to chat, add or block someone.</div>'; return; }
     heading = '<div class="empty" style="padding:10px 14px;text-align:left">Your contacts and blocked people</div>';
   }
@@ -754,10 +780,12 @@ async function renderPeople() {
     <div class="row" style="cursor:default">
       <div class="av" data-uid="${p.id}" style="${avStyle(p.avatar_url)}">${avInner(p.avatar_url, p.display_name)}</div>
       <div class="t"><b>${esc(p.display_name)}</b><span>@${esc(p.username)}</span></div>
+      <button class="favbtn ${favs.has('u:' + p.id) ? 'on' : ''}" data-fav="u:${p.id}" title="${favs.has('u:' + p.id) ? 'Remove from favourites' : 'Add to favourites'}">${favs.has('u:' + p.id) ? '★' : '☆'}</button>
       <button class="btn small" data-chat="${p.id}" ${blockedIds.has(p.id) ? 'disabled' : ''}>Chat</button>
       <button class="btn ghost small" data-toggle="${p.id}">${contactIds.has(p.id) ? 'Remove' : 'Add'}</button>
       <button class="btn ghost small" data-block="${p.id}">${blockedIds.has(p.id) ? 'Unblock' : 'Block'}</button>
     </div>`).join('');
+  el.querySelectorAll('[data-fav]').forEach(b => b.onclick = () => toggleFav(b.dataset.fav));
   el.querySelectorAll('[data-chat]').forEach(b => b.onclick = () => startDM(b.dataset.chat));
   el.querySelectorAll('[data-toggle]').forEach(b => b.onclick = () => toggleContact(b.dataset.toggle));
   el.querySelectorAll('[data-block]').forEach(b => b.onclick = async () => {
@@ -876,6 +904,7 @@ $('#back').onclick = () => {
 };
 
 async function openConv(id) {
+  typingStop();
   activeId = id; unread.delete(id);
   stopRec(true); clearPending(); clearReply(); closeMsgMenu();
   currentOtherBan = null;          // reset until we know
@@ -907,6 +936,7 @@ async function openConv(id) {
   applyBanState(false);            // update composer lock + ban bar for own/other ban
   $('#chTitle').textContent = convTitle(c);
   $('#chSub').textContent = convSub(c);
+  paintTyping(id); paintFav();
   setAv($('#chAv'), convAvatar(c), convTitle(c));
   $('#chAv').dataset.uid = otherId || '';
   refreshOnline();
@@ -1329,6 +1359,7 @@ function startP2P() {
     .on('broadcast', { event: 'offer' }, ({ payload }) => p2pOnOffer(payload))
     .on('broadcast', { event: 'answer' }, ({ payload }) => p2pOnAnswer(payload))
     .on('broadcast', { event: 'ice' }, ({ payload }) => p2pOnIce(payload))
+    .on('broadcast', { event: 'typing' }, ({ payload }) => onTypingEvt(payload))
     .subscribe();
 }
 function stopP2P() {
@@ -1567,6 +1598,7 @@ async function sendText() {
   if (currentPairBlocked()) { applyBanState(false); return; }
   const t = $('#text'); let body = t.value.trim();
   if (!body && !pending.length) return;
+  typingStop();
   // Block swear / cuss words
   if (body) {
     body = cleanOrBlock(body);
@@ -1628,6 +1660,7 @@ $('#text').oninput = e => {
   if (trimmed) t.value = clamped;
   t.style.height = 'auto'; t.style.height = Math.min(t.scrollHeight, 230) + 'px';
   checkLimit(trimmed);
+  typingInput();
 };
 
 $('#attach').onclick = () => $('#fileInput').click();
@@ -1707,6 +1740,7 @@ function subscribe() {
   channel = sb.channel('chat-' + me.id)
     .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'messages' }, async p => {
       const m = p.new;
+      clearTyper(m.conversation_id, m.sender_id);
       if (m.sender_id === me.id && m.conversation_id === activeId) return;
       if (m.sender_id !== me.id) notifyIncoming(m);
       if (!getConv(m.conversation_id)) await loadConvs();
@@ -1944,7 +1978,7 @@ let soundOn = true, lastDing = 0, unseen = 0, ringName = '';
 try { soundOn = localStorage.getItem('chatterbox-sound') !== 'off'; } catch {}
 
 const SET_KEY = 'chatterbox-notif-v1';
-const notifSet = { callMode: 'ring', callDesktop: true, textSound: true, textDesktop: true, textPreview: true, snoozeUntil: 0, muted: [] };
+const notifSet = { showTyping: true, callMode: 'ring', callDesktop: true, textSound: true, textDesktop: true, textPreview: true, snoozeUntil: 0, muted: [] };
 try { Object.assign(notifSet, JSON.parse(localStorage.getItem(SET_KEY) || '{}')); } catch {}
 if (!Array.isArray(notifSet.muted)) notifSet.muted = [];
 if (!['ring', 'quiet', 'dnd'].includes(notifSet.callMode)) notifSet.callMode = 'ring';
@@ -2161,6 +2195,11 @@ function renderSettings() {
     <div class="setnote">Muting a single chat is in that chat’s <b>Info</b> button. It silences texts from that chat only.</div>
     ${mutedChats.length ? `<div class="setcard" style="margin-top:10px">${mutedChats.map(x => `<div class="setrow static"><div class="tx"><b>🔕 ${esc(convTitle(x.c))}</b></div><button class="btn ghost small" data-unmute="${x.id}">Unmute</button></div>`).join('')}</div>` : ''}
 
+    <h4>Privacy</h4>
+    <div class="setcard">
+      ${row('showTyping', 'Show when I’m typing', 'Others in the chat see “typing…” while you write. Turn off to type in private.', notifSet.showTyping !== false)}
+    </div>
+
     <h4>Desktop pop-ups</h4>
     <div class="setcard">
       <div class="setrow static"><div class="tx"><b>Browser permission</b><small>${permHtml}</small></div>${perm === 'default' ? '<button class="btn small" data-act="perm">Allow</button>' : ''}</div>
@@ -2211,6 +2250,128 @@ $('#setBody').addEventListener('click', async e => {
     renderSettings();
   }
 });
+
+/* ================================================================
+   "IS TYPING…"  (sent over the same realtime channel the file transfer uses; nothing is stored)
+   ================================================================ */
+let typers = {};                         // conversationId -> { userId: expiryTimer }
+let typingConv = null, typingLast = 0, typingIdle = null;
+
+function typingNames(c) {
+  return Object.keys(typers[c.id] || {}).map(uid => (profiles[uid] && profiles[uid].display_name) || 'Someone');
+}
+function typingLabel(c) {
+  if (!c) return '';
+  const n = typingNames(c);
+  if (!n.length) return '';
+  if (!c.is_group) return 'typing…';
+  if (n.length === 1) return n[0] + ' is typing…';
+  if (n.length === 2) return n[0] + ' and ' + n[1] + ' are typing…';
+  return 'Several people are typing…';
+}
+function paintTyping(convId) {
+  const c = getConv(convId); if (!c) return;
+  const label = typingLabel(c);
+  const sub = document.querySelector('#list .row[data-id="' + convId + '"] .t span');
+  if (sub) { sub.textContent = (c.is_group ? 'Group · ' : '') + convSub(c); sub.classList.toggle('typing', !!label); }
+  if (convId === activeId) {
+    $('#chSub').textContent = convSub(c); $('#chSub').classList.toggle('typing', !!label);
+    const bar = $('#typingBar'), box = $('#msgs');
+    const atBottom = box.scrollHeight - box.scrollTop - box.clientHeight < 80;
+    $('#typingTxt').textContent = (!c.is_group && label) ? typingNames(c)[0] + ' is typing…' : label;
+    bar.classList.toggle('hidden', !label);
+    if (label && atBottom) box.scrollTop = box.scrollHeight;
+  }
+}
+function clearTyper(convId, uid) {
+  const t = typers[convId];
+  if (!t || t[uid] === undefined) return;
+  clearTimeout(t[uid]); delete t[uid];
+  paintTyping(convId);
+}
+function onTypingEvt(p) {
+  if (!p || !p.from || !p.conv || typeof me === 'undefined' || !me || p.from === me.id) return;
+  const c = getConv(p.conv);
+  if (!c || !c.conversation_members.some(m => m.user_id === p.from)) return;   // only people actually in that chat
+  if (blockedIds.has(p.from)) return;
+  const t = typers[p.conv] = typers[p.conv] || {};
+  clearTimeout(t[p.from]);
+  if (p.on) t[p.from] = setTimeout(() => clearTyper(p.conv, p.from), 6500);   // they stopped without telling us
+  else delete t[p.from];
+  paintTyping(p.conv);
+}
+function typingSend(convId, on) {
+  const c = getConv(convId); if (!c) return;
+  c.conversation_members.forEach(m => {
+    if (m.user_id === me.id || blockedIds.has(m.user_id)) return;
+    p2pSignal(m.user_id, 'typing', { conv: convId, on }).catch(() => {});
+  });
+}
+function typingInput() {
+  if (!activeId || notifSet.showTyping === false) return;
+  if (!$('#text').value.trim()) { typingStop(); return; }
+  const now = Date.now();
+  typingConv = activeId;
+  if (now - typingLast > 2500) { typingLast = now; typingSend(activeId, true); }   // a ping every 2.5 s while you type
+  clearTimeout(typingIdle); typingIdle = setTimeout(typingStop, 5000);
+}
+function typingStop() {
+  clearTimeout(typingIdle);
+  if (typingConv) { const id = typingConv; typingConv = null; typingLast = 0; try { typingSend(id, false); } catch (_) {} }
+}
+
+/* ================================================================
+   FAVOURITES  (pinned to the top of Chats and People)
+   Saved on this device always; also synced to Supabase if the `favorites` table exists
+   (favorites-setup.sql), so they follow you between devices.
+   ================================================================ */
+let favs = new Set(), favDb = false;
+const favKeyOf = c => c.is_group ? 'c:' + c.id : 'u:' + dmOther(c);
+const favLocalKey = () => 'chatterbox-favs-' + (me && me.id);
+function favSaveLocal() { try { localStorage.setItem(favLocalKey(), JSON.stringify([...favs])); } catch {} }
+
+async function loadFavs() {
+  if (!me) return;
+  const uid = me.id;
+  try { favs = new Set(JSON.parse(localStorage.getItem(favLocalKey()) || '[]')); } catch { favs = new Set(); }
+  render(); paintFav();
+  try {
+    const { data, error } = await sb.from('favorites').select('key').eq('owner_id', uid);
+    if (error || !data || !me || me.id !== uid) { if (error && !loadFavs._w) { loadFavs._w = 1; console.info('[Chatterbox] favourites are saved on this device only. To sync them between devices, run favorites-setup.sql in Supabase.'); } return; }
+    favDb = true;
+    const remote = new Set(data.map(r => r.key));
+    const migrated = (() => { try { return localStorage.getItem(favLocalKey() + '-synced') === '1'; } catch { return false; } })();
+    if (!migrated) {                                   // first time: upload what this device already had
+      const extra = [...favs].filter(k => !remote.has(k));
+      if (extra.length) await sb.from('favorites').upsert(extra.map(k => ({ owner_id: uid, key: k })), { onConflict: 'owner_id,key', ignoreDuplicates: true });
+      extra.forEach(k => remote.add(k));
+      try { localStorage.setItem(favLocalKey() + '-synced', '1'); } catch {}
+    }
+    favs = remote; favSaveLocal();
+    render(); paintFav();
+  } catch (e) { console.warn(e); }
+}
+async function toggleFav(key) {
+  if (!key || !me) return;
+  const on = !favs.has(key);
+  on ? favs.add(key) : favs.delete(key);
+  favSaveLocal(); render(); paintFav();
+  if (!favDb) return;
+  try {
+    if (on) await sb.from('favorites').upsert({ owner_id: me.id, key }, { onConflict: 'owner_id,key', ignoreDuplicates: true });
+    else await sb.from('favorites').delete().eq('owner_id', me.id).eq('key', key);
+  } catch (e) { console.warn(e); }
+}
+function paintFav() {
+  const b = $('#favBtn'); if (!b) return;
+  const c = activeId && getConv(activeId);
+  b.classList.toggle('hidden', !c);
+  if (!c) return;
+  const on = favs.has(favKeyOf(c));
+  b.textContent = on ? '★' : '☆'; b.classList.toggle('on', on);
+  b.title = on ? 'Remove from favourites' : 'Add to favourites';
+}
+$('#favBtn').onclick = () => { const c = activeId && getConv(activeId); if (c) toggleFav(favKeyOf(c)); };
 
 /* ================================================================
    ADMIN + BANS
