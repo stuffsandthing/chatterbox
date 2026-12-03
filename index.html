@@ -345,6 +345,136 @@ input[type=number]:focus{border-color:var(--accent)}
   #chatHead .favbtn{width:34px}
   #chatHead .btn.small{padding:0 8px}
 }
+
+/* ===== v5: themes ===== */
+html[data-theme=dark]{--bg:#0f1115;--panel:#181b21;--text:#e8eaed;--muted:#9aa0aa;--line:#2a2e36;--accent:#6366f1;--other:#262a33;color-scheme:dark}
+html[data-theme=light]{--bg:#f4f5f7;--panel:#fff;--text:#1c1e21;--muted:#6b7280;--line:#e5e7eb;--accent:#4f46e5;--other:#eceef2;color-scheme:light}
+#msgs{background-color:var(--chatbg,transparent)}
+.msg .tx{font-size:var(--msgfs,15px)}
+/* ===== v5: chat list ===== */
+.row .t b .favico{color:#f59e0b;margin-left:6px;font-size:12px}
+.row .t > span.typing{color:var(--accent);font-style:italic}
+.row .t > span .draft{color:var(--danger);font-weight:600}
+.row .rcol{display:flex;flex-direction:column;align-items:flex-end;gap:4px;flex:none;min-width:44px}
+.row .rcol time{font-size:11px;color:var(--muted)}
+.row .rcol time.new{color:var(--accent);font-weight:600}
+.row .rr{display:flex;align-items:center;gap:4px;min-height:22px}
+.ubadge{background:var(--accent);color:#fff;border-radius:999px;font-size:11px;font-weight:700;min-width:20px;height:20px;padding:0 6px;display:inline-flex;align-items:center;justify-content:center}
+.ubadge.quiet{background:var(--muted)}
+.rmenu{background:none;border:0;color:var(--muted);font-size:18px;line-height:1;padding:2px 6px;border-radius:6px;opacity:.55}
+.row:hover .rmenu,.rmenu:focus{opacity:1}
+.rmenu:hover{background:var(--line)}
+@media (hover:none){.rmenu{opacity:.8}}
+.row.unread .t b{color:var(--text);font-weight:800}
+.row.unread .t > span:not(.typing){color:var(--text)}
+.archrow{display:flex;justify-content:space-between;width:100%;background:none;border:0;border-bottom:1px solid var(--line);padding:12px 14px;color:var(--muted);font-size:14px;text-align:left}
+.archrow:hover{background:var(--bg)}
+#popMenu{position:fixed;z-index:60;background:var(--panel);border:1px solid var(--line);border-radius:12px;box-shadow:0 10px 34px rgba(0,0,0,.35);padding:5px;min-width:200px;max-width:92vw}
+#popMenu button{display:flex;align-items:center;gap:10px;width:100%;background:none;border:0;color:var(--text);padding:9px 11px;border-radius:8px;text-align:left;font-size:14px}
+#popMenu button:hover{background:var(--bg)}
+#popMenu button.danger{color:var(--danger)}
+#popMenu .ic{width:20px;text-align:center;flex:none}
+#popMenu hr{border:0;border-top:1px solid var(--line);margin:4px 2px}
+/* ===== v5: chat header ===== */
+#chatHead #chatMore{font-size:18px;line-height:1;padding:6px 10px}
+#pinBar{display:flex;align-items:center;gap:6px;background:var(--panel);border-bottom:1px solid var(--line);padding:6px 14px;font-size:13px}
+#pinBar .pb{flex:1;min-width:0;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#pinBar .pb span{color:var(--muted)}
+#pinBar .x{background:none;border:0;font-size:20px;line-height:1;color:var(--muted)}
+#latestPill{position:absolute;left:50%;transform:translateX(-50%);bottom:84px;z-index:5;box-shadow:0 4px 16px rgba(0,0,0,.3);border-radius:999px}
+/* ===== v5: message extras ===== */
+.msg .badges{display:inline-flex;gap:3px}
+.msg .tick{font-size:11px;letter-spacing:-2px;opacity:.8}
+.msg .tick.s3{color:#7dd3fc;opacity:1}
+.msg:not(.me) .tick{display:none}
+.msg.mentioned{box-shadow:0 0 0 2px var(--accent)}
+.mention{color:var(--accent);font-weight:600;background:rgba(99,102,241,.14);border-radius:4px;padding:0 3px}
+.msg.me .mention{color:#fff;background:rgba(255,255,255,.22)}
+.mention.me{background:rgba(245,158,11,.25);color:inherit}
+.fmt-code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.92em;background:rgba(0,0,0,.12);border-radius:4px;padding:1px 5px}
+.msg .fwd{font-size:12px;opacity:.7;font-style:italic;margin-bottom:2px}
+.msg a.msg-link.card{display:flex;align-items:center;gap:10px;text-decoration:none;background:rgba(0,0,0,.09);border-radius:10px;padding:8px 10px;max-width:100%}
+.msg.me a.msg-link.card{background:rgba(255,255,255,.18)}
+.msg a.card .lc-ic{font-size:20px}
+.msg a.card .lc-t{min-width:0;display:flex;flex-direction:column}
+.msg a.card b{font-size:14px}
+.msg a.card small{opacity:.75;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:260px}
+.msg .thr{display:inline-block;margin-top:6px;background:rgba(0,0,0,.09);border:0;border-radius:999px;padding:3px 10px;font-size:12px;color:inherit}
+.msg.me .thr{background:rgba(255,255,255,.2)}
+#msgMenu .ac{flex-wrap:wrap}
+/* threads */
+#threadView{position:absolute;top:0;bottom:0;right:0;width:min(380px,100%);z-index:8;background:var(--panel);border-left:1px solid var(--line);display:flex;flex-direction:column;box-shadow:-8px 0 30px rgba(0,0,0,.25)}
+#threadView .th{display:flex;align-items:center;gap:8px;padding:12px 14px;border-bottom:1px solid var(--line)}
+#threadView .th b{flex:1}
+#thBody{flex:1;overflow-y:auto;padding:12px 14px;display:flex;flex-direction:column;gap:10px}
+.thmsg{background:var(--other);border-radius:12px;padding:8px 11px;max-width:92%;align-self:flex-start}
+.thmsg.me{background:var(--me);color:var(--me-text);align-self:flex-end}
+.thmsg.root{align-self:stretch;max-width:100%;border:1px solid var(--line);background:var(--bg);color:var(--text)}
+.thn{font-size:12px;font-weight:600;opacity:.85}.thn small{font-weight:400;opacity:.7;margin-left:4px}
+.tht{white-space:pre-wrap;overflow-wrap:anywhere}
+.thsep{align-self:center;font-size:12px;color:var(--muted)}
+#thComp{display:flex;gap:8px;padding:10px 12px;border-top:1px solid var(--line)}
+/* search */
+#searchPanel{position:absolute;top:0;left:0;right:0;z-index:9;background:var(--panel);border-bottom:1px solid var(--line);box-shadow:0 8px 24px rgba(0,0,0,.25);max-height:75%;display:flex;flex-direction:column}
+#searchPanel .sh{display:flex;gap:8px;padding:10px 12px}
+#srcList{overflow-y:auto}
+.srcnote{padding:14px;color:var(--muted);text-align:center;font-size:14px}
+.srcrow,.starrow{display:block;width:100%;text-align:left;background:none;border:0;border-top:1px solid var(--line);padding:9px 14px;color:var(--text)}
+.srcrow:hover,.starrow:hover{background:var(--bg)}
+.srcrow .sn,.starrow .sn{font-size:12px;font-weight:600}.sn small{font-weight:400;color:var(--muted);margin-left:4px}
+.srcrow .st,.starrow .st{font-size:14px;color:var(--muted);overflow-wrap:anywhere}
+.srcrow mark{background:rgba(250,204,21,.45);color:inherit;border-radius:3px}
+.starlist{max-height:55vh;overflow-y:auto;border:1px solid var(--line);border-radius:10px}
+.starrow{cursor:pointer}.starrow .btn{margin-top:6px}
+.muted2{color:var(--muted)}
+/* forward */
+.fwdprev{background:var(--bg);border-left:3px solid var(--accent);border-radius:6px;padding:6px 10px;font-size:13px;color:var(--muted);margin-bottom:10px;max-height:70px;overflow:hidden}
+.fwdlist{max-height:44vh;overflow-y:auto;border:1px solid var(--line);border-radius:10px}
+.fwdrow{display:flex;align-items:center;gap:10px;padding:8px 12px;border-bottom:1px solid var(--line);cursor:pointer;margin:0!important;font-size:15px!important;color:var(--text)!important}
+.fwdrow:last-child{border-bottom:0}.fwdrow input{width:auto}
+/* composer */
+#composer{position:relative}
+#composer .btn.ghost#emojiBtn{padding:8px 10px}
+#emojiPanel{position:absolute;left:8px;bottom:100%;margin-bottom:6px;width:min(340px,calc(100vw - 16px));background:var(--panel);border:1px solid var(--line);border-radius:14px;box-shadow:0 10px 34px rgba(0,0,0,.35);z-index:12}
+.emtabs{display:flex;align-items:center;border-bottom:1px solid var(--line);padding:4px 6px;gap:2px;overflow-x:auto}
+.emtabs button{background:none;border:0;font-size:18px;padding:4px 7px;border-radius:8px;flex:none}
+.emtabs button.on,.emtabs button:hover{background:var(--bg)}
+.emtabs .emfmt{margin-left:auto;display:flex;border-left:1px solid var(--line);padding-left:4px;flex:none}
+.emtabs .emfmt button{font-size:14px;color:var(--text)}
+.emgrid{display:grid;grid-template-columns:repeat(8,1fr);gap:2px;padding:8px;max-height:220px;overflow-y:auto}
+.emgrid button{background:none;border:0;font-size:22px;padding:4px 0;border-radius:8px;line-height:1.2}
+.emgrid button:hover{background:var(--bg)}
+#mentionPop{position:absolute;left:52px;bottom:100%;margin-bottom:6px;width:min(300px,calc(100vw - 70px));background:var(--panel);border:1px solid var(--line);border-radius:12px;box-shadow:0 10px 34px rgba(0,0,0,.35);z-index:12;padding:4px}
+#mentionPop button{display:flex;align-items:center;gap:8px;width:100%;background:none;border:0;color:var(--text);padding:6px 8px;border-radius:8px;text-align:left}
+#mentionPop button.on,#mentionPop button:hover{background:var(--bg)}
+#mentionPop small{color:var(--muted)}
+@media (max-width:760px){
+  #composer{gap:4px;padding:8px}
+  #composer .btn.ghost{padding:8px 8px}
+  #composer .btn#send{padding:8px 12px}
+  #text{flex:1;min-width:0;width:auto}
+  #emojiPanel{left:4px}
+}
+/* settings extras */
+.setrow.col{flex-direction:column;align-items:flex-start;gap:8px}
+.seg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;width:100%}
+.seg button{flex:1;background:none;border:0;border-right:1px solid var(--line);padding:8px 6px;color:var(--text);font-size:14px}
+.seg button:last-child{border-right:0}
+.seg button.on{background:var(--accent);color:#fff}
+.swatches{display:flex;gap:10px;flex-wrap:wrap}
+.sw{width:32px;height:32px;border-radius:50%;border:2px solid var(--line);background:var(--c);color:#fff;font-size:14px;font-weight:700;display:flex;align-items:center;justify-content:center;padding:0}
+.sw.on{border-color:var(--text)}
+#helpView{position:fixed;inset:0;z-index:21;background:var(--bg);display:flex;flex-direction:column}
+#helpView .mvHead{display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid var(--line);background:var(--panel)}
+#helpBody{flex:1;overflow-y:auto;padding:14px;max-width:640px;width:100%;margin:0 auto}
+#helpBody h4{margin:18px 0 8px;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+#helpBody h4:first-child{margin-top:4px}
+.faq{border-bottom:1px solid var(--line)}.faq:last-child{border-bottom:0}
+.faq summary{padding:12px 14px;cursor:pointer;font-weight:600}
+.faq div{padding:0 14px 12px;color:var(--muted);line-height:1.5;font-size:14px}
+.tour{text-align:center}.tour .tic{font-size:48px}.tour h3{margin:6px 0}.tour p{color:var(--muted);line-height:1.5;margin:0 0 12px}
+.tdotsrow{display:flex;gap:6px;justify-content:center;margin:8px 0}
+.tdotsrow i{width:7px;height:7px;border-radius:50%;background:var(--line)}.tdotsrow i.on{background:var(--accent)}
 </style>
 </head>
 <body>
@@ -409,16 +539,20 @@ input[type=number]:focus{border-color:var(--accent)}
 
   <section id="main">
     <div id="noChat">Pick a chat or find someone in People to start talking.</div>
-    <div id="chatView" style="display:none;flex-direction:column;flex:1;min-height:0">
+    <div id="chatView" style="display:none;flex-direction:column;flex:1;min-height:0;position:relative">
       <div id="chatHead">
         <button class="btn ghost small" id="back">←</button>
         <div class="av sm" id="chAv"></div>
         <div class="t"><b id="chTitle"></b><span id="chSub"></span></div>
-        <button class="favbtn" id="favBtn" title="Add to favourites">☆</button>
+        <button class="favbtn" id="favBtn" title="Add to favourites" style="display:none">☆</button>
         <button class="btn ghost small" id="callVoice" title="Voice call">📞</button>
         <button class="btn ghost small" id="callVideo" title="Video call">🎥</button>
-        <button class="btn ghost small" id="infoBtn">Info</button>
+        <button class="btn ghost small" id="infoBtn" style="display:none">Info</button>
+        <button class="btn ghost small" id="chatMore" title="More" aria-label="More options">⋮</button>
       </div>
+      <div id="pinBar" class="hidden"></div>
+      <div id="searchPanel" class="hidden"><div class="sh"><input type="text" id="srcInput" placeholder="Search in this chat…" autocomplete="off"><button class="btn ghost small" id="srcClose">Close</button></div><div id="srcList"></div></div>
+      <div id="threadView" class="hidden"><div class="th"><b>💬 Thread</b><button class="btn ghost small" id="thClose">Close</button></div><div id="thBody"></div><div id="thComp"><input type="text" id="thText" placeholder="Reply in thread…" autocomplete="off"><button class="btn small" id="thSend">Send</button></div></div>
       <div id="msgs"></div>
       <div id="typingBar" class="hidden"><span class="tdots"><i></i><i></i><i></i></span><span id="typingTxt"></span></div>
       <div id="upStatus" class="hidden"></div>
@@ -430,6 +564,8 @@ input[type=number]:focus{border-color:var(--accent)}
       <div id="composer">
         <button class="btn ghost" id="attach" title="Attach a file">📎</button>
         <button class="btn ghost" id="mic" title="Record a voice message">🎤</button>
+        <button class="btn ghost" id="emojiBtn" title="Emoji and formatting">😊</button>
+        <div id="emojiPanel" class="hidden"></div><div id="mentionPop" class="hidden"></div>
         <input type="file" id="fileInput" multiple class="hidden">
         <textarea id="text" rows="1" placeholder="Type a message…"></textarea>
         <button class="btn" id="send">Send</button>
@@ -482,6 +618,11 @@ input[type=number]:focus{border-color:var(--accent)}
   <div class="mvHead"><button class="btn ghost small" id="setBack">← Back</button><b>⚙️ Settings</b></div>
   <div id="setBody"></div>
   <div id="setFoot"><div class="who"><b id="setWho"></b><span id="setUser"></span></div><button class="btn danger" id="logout">Log out</button></div>
+</div>
+
+<div id="helpView" class="hidden">
+  <div class="mvHead"><button class="btn ghost small" id="helpBack">← Back</button><b>❓ Help &amp; tips</b></div>
+  <div id="helpBody"></div>
 </div>
 
 <div id="modalWrap" class="hidden"><div id="modal"></div></div>
@@ -651,7 +792,9 @@ async function startApp(user) {
   $('#meName').textContent = p.display_name;
   $('#meUser').textContent = '@' + p.username;
   await Promise.all([loadContacts(), loadConvs(), loadBlockedUsers()]);
+  loadLocal();
   render();
+  initV5();
   subscribe();
   startPresence();
   startSignals();
@@ -664,6 +807,7 @@ async function startApp(user) {
 
 function stopApp() {
   try { typingStop(); } catch (_) {}
+  try { resetV5(); } catch (_) {}
   typers = {}; favs = new Set(); favDb = false;
   stopCalls();
   if (typeof closeSettings === 'function') closeSettings();
@@ -758,27 +902,6 @@ $('#tabChats').onclick = () => setTab('chats');
 $('#tabPeople').onclick = () => setTab('people');
 
 function render() { tab === 'chats' ? renderChats() : renderPeople(); }
-
-function chatRowHtml(c) {
-  const fav = favs.has(favKeyOf(c)), ty = !!typingLabel(c);
-  return `
-    <div class="row ${c.id === activeId ? 'on' : ''} ${unread.has(c.id) ? 'unread' : ''}" data-id="${c.id}">
-      <div class="av" data-uid="${dmOther(c)}" style="${avStyle(convAvatar(c))}">${avInner(convAvatar(c), convTitle(c))}</div>
-      <div class="t"><b>${esc(convTitle(c))}${isMuted(c.id) ? '<span class="mutedico" title="Muted">🔕</span>' : ''}</b><span class="${ty ? 'typing' : ''}">${c.is_group ? 'Group · ' : ''}${esc(convSub(c))}</span></div>
-      <button class="favbtn ${fav ? 'on' : ''}" data-fav="${favKeyOf(c)}" title="${fav ? 'Remove from favourites' : 'Add to favourites'}">${fav ? '★' : '☆'}</button>
-      ${unread.has(c.id) ? '<div class="dot"></div>' : ''}
-    </div>`;
-}
-function renderChats() {
-  const el = $('#list');
-  if (!convs.length) { el.innerHTML = '<div class="empty">No chats yet.<br>Go to <b>People</b> to find someone, or make a group.</div>'; return; }
-  const fav = convs.filter(c => favs.has(favKeyOf(c))), rest = convs.filter(c => !favs.has(favKeyOf(c)));
-  el.innerHTML = (fav.length ? '<div class="sect">★ Favourites</div>' + fav.map(chatRowHtml).join('') + (rest.length ? '<div class="sect">All chats</div>' : '') : '')
-    + rest.map(chatRowHtml).join('');
-  el.querySelectorAll('.row').forEach(r => r.onclick = () => openConv(r.dataset.id));
-  el.querySelectorAll('[data-fav]').forEach(b => b.onclick = e => { e.stopPropagation(); toggleFav(b.dataset.fav); });
-  refreshOnline();
-}
 
 let searchTimer;
 $('#search').oninput = () => { clearTimeout(searchTimer); searchTimer = setTimeout(renderPeople, 250); };
@@ -934,6 +1057,7 @@ function showChat(on) {
   $('#app').classList.toggle('show-chat', on);
 }
 $('#back').onclick = () => {
+  saveDraft(activeId, $('#text').value); closeThread(); closeSearch(); closeEmoji();
   activeId = null;
   currentOtherBan = null;
   currentBlockStatus = { iBlocked: false, theyBlockedMe: false };
@@ -944,7 +1068,9 @@ $('#back').onclick = () => {
 
 async function openConv(id) {
   typingStop();
-  activeId = id; unread.delete(id);
+  draftSwitch(id);
+  activeId = id; unread.delete(id); unreadN[id] = 0; closeThread(); closeSearch(); showLatestPill(false); closeEmoji();
+  paintPinBar();
   stopRec(true); clearPending(); clearReply(); closeMsgMenu();
   currentOtherBan = null;          // reset until we know
   currentBlockStatus = { iBlocked: false, theyBlockedMe: false };
@@ -988,6 +1114,8 @@ async function openConv(id) {
   if (activeId !== id) return;
   for (const m of (data || []).reverse()) await appendMsg(m, false);          // ...shown oldest-first
   scrollDown();
+  if (!document.hidden) sendSeen(id, true);
+  askSeen(id); paintTicks(); paintRowPreview(id);
 }
 
 function scrollDown() { const m = $('#msgs'); m.scrollTop = m.scrollHeight; }
@@ -1172,7 +1300,7 @@ function linkifyMessageContent(tx) {
 
 async function appendMsg(m, scroll = true) {
   if (document.querySelector(`[data-mid="${m.id}"]`)) return;
-  msgCache[m.id] = m;
+  msgCache[m.id] = m; noteMsg(m);
   const box = $('#msgs');
   const day = fmtDay(m.created_at);
   if (day !== lastDay) { lastDay = day; box.insertAdjacentHTML('beforeend', `<div class="daysep">${esc(day)}</div>`); }
@@ -1205,9 +1333,10 @@ async function appendMsg(m, scroll = true) {
   const div = document.createElement('div');
   div.className = 'msg' + (mine ? ' me' : '');
   div.dataset.mid = m.id;
-  div.innerHTML = `${name}${quote}${file}${m.body ? `<div class="tx">${m.body}</div>` : ''}<div class="reacts hidden"></div><div class="tm">${fmtTime(m.created_at)}${delBtn}</div>`;
+  div.innerHTML = `${name}${quote}${file}${m.body ? `<div class="tx">${safeHtml(m.body)}</div>` : ''}<div class="reacts hidden"></div><div class="tm">${fmtTime(m.created_at)}${delBtn}</div>`;
   box.appendChild(div);
   div.querySelectorAll('.tx').forEach(linkifyMessageContent);
+  decorateMsg(div, m);
   if (Array.isArray(m.message_reactions)) reacts[m.id] = m.message_reactions.map(r => ({ user_id: r.user_id, emoji: r.emoji }));
   else if (!reacts[m.id]) reacts[m.id] = [];
   renderReacts(m.id);
@@ -1399,6 +1528,8 @@ function startP2P() {
     .on('broadcast', { event: 'answer' }, ({ payload }) => p2pOnAnswer(payload))
     .on('broadcast', { event: 'ice' }, ({ payload }) => p2pOnIce(payload))
     .on('broadcast', { event: 'typing' }, ({ payload }) => onTypingEvt(payload))
+    .on('broadcast', { event: 'seen' }, ({ payload }) => onSeen(payload))
+    .on('broadcast', { event: 'seenq' }, ({ payload }) => onSeenQ(payload))
     .subscribe();
 }
 function stopP2P() {
@@ -1691,10 +1822,12 @@ async function sendText() {
 }
 $('#send').onclick = sendText;
 $('#text').onkeydown = e => {
+  if (composerKey(e)) return;
   if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendText(); }
   else if (e.key === 'Enter' && lineCount(e.target.value) >= MAX_LINES) { e.preventDefault(); checkLimit(true); }
 };
 $('#text').oninput = e => {
+  try { updateMention(); draftInput(); } catch (_) {}
   const t = e.target, clamped = clampText(t.value), trimmed = clamped !== t.value;
   if (trimmed) t.value = clamped;
   t.style.height = 'auto'; t.style.height = Math.min(t.scrollHeight, 230) + 'px';
@@ -1784,13 +1917,14 @@ function subscribe() {
       if (m.sender_id !== me.id) notifyIncoming(m);
       if (!getConv(m.conversation_id)) await loadConvs();
       if (call && m.conversation_id === call.convId) callChatAdd(m);
-      if (m.conversation_id === activeId) appendMsg(m);
-      else if (m.sender_id !== me.id) unread.add(m.conversation_id);
+      if (m.conversation_id === activeId) { appendMsg(m); if (document.hidden) noteIncoming(m); else { noteMsg(m); sendSeen(activeId); } }
+      else noteIncoming(m);
       await loadConvs(); if (tab === 'chats') renderChats();
     })
     .on('postgres_changes', { event: 'DELETE', schema: 'public', table: 'messages' }, p => {
       const id = p.old?.id;
       if (!id) return;
+      const gone = msgCache[id]; delete msgCache[id]; if (gone && gone.reply_to) refreshThreadChip(gone.reply_to);
       document.querySelectorAll(`[data-mid="${id}"]`).forEach(el => el.remove());
       document.querySelectorAll(`#ccMsgs [data-id="${id}"]`).forEach(el => el.remove());
     })
@@ -1933,7 +2067,7 @@ function openMsgMenu(div) {
   const menu = document.createElement('div');
   menu.id = 'msgMenu';
   menu.innerHTML = `<div class="er">${QUICK_REACTS.map(btn).join('')}<button data-more="1" title="More reactions">➕</button></div>
-    <div class="ac"><button class="btn ghost small" data-act="reply">↩ Reply</button>${m.body ? '<button class="btn ghost small" data-act="copy">Copy</button>' : ''}${isAdmin && m.sender_id !== me.id ? '<button class="btn danger small" data-act="ban">🔨 Ban</button>' : ''}</div>`;
+    <div class="ac"><button class="btn ghost small" data-act="reply">↩ Reply</button><button class="btn ghost small" data-act="thread">💬 Thread</button>${m.body ? '<button class="btn ghost small" data-act="copy">Copy</button>' : ''}${m.body && !m.file_path && !/data-cb-attachment/.test(m.body) ? '<button class="btn ghost small" data-act="forward">↪ Forward</button>' : ''}<button class="btn ghost small" data-act="star">${starLabel(m)}</button><button class="btn ghost small" data-act="pin">${pinLabel(m)}</button>${isAdmin && m.sender_id !== me.id ? '<button class="btn danger small" data-act="ban">🔨 Ban</button>' : ''}</div>`;
   document.body.appendChild(menu);
   placeMenu(menu, div);
   menu.onclick = async e => {
@@ -1947,8 +2081,9 @@ function openMsgMenu(div) {
     }
     else if (b.dataset.act === 'reply') { closeMsgMenu(); setReply(m); }
     else if (b.dataset.act === 'ban') { closeMsgMenu(); openBanForm(m.sender_id, false); }
+    else if (['thread', 'forward', 'star', 'pin'].includes(b.dataset.act)) { closeMsgMenu(); msgAct(b.dataset.act, m); }
     else if (b.dataset.act === 'copy') {
-      try { await navigator.clipboard.writeText(m.body); } catch { alert('Couldn’t copy automatically. Select the text and copy it by hand.'); }
+      try { await navigator.clipboard.writeText(plainOf(m.body)); } catch { alert('Couldn’t copy automatically. Select the text and copy it by hand.'); }
       closeMsgMenu();
     }
   };
@@ -2131,7 +2266,7 @@ function paintPermHint() {
 /* ---------- incoming texts ---------- */
 function notifyIncoming(m) {
   if (silenced() || window.__lockShown) return;
-  if (isMuted(m.conversation_id)) return;
+  if (isMuted(m.conversation_id) && !mentionsMe(m)) return;
   const away = tabAway();
   const watching = !away && m.conversation_id === activeId;
   console.log('[Chatterbox] ALERT for message — sender:', m.sender_id, '| me:', me && me.id, '| same person?', m.sender_id === (me && me.id), '| master on:', soundOn, '| audio:', ac ? ac.state : 'not unlocked (click the page once)', '| tab away:', away, '| watching this chat:', watching);
@@ -2240,12 +2375,22 @@ function renderSettings() {
       ${row('textDesktop', 'Pop-up when I’m in another tab', 'Click it to jump straight to that chat', notifSet.textDesktop)}
       ${row('textPreview', 'Show message preview', 'Off = pop-up just says “New message”', notifSet.textPreview)}
     </div>
-    <div class="setnote">Muting a single chat is in that chat’s <b>Info</b> button. It silences texts from that chat only.</div>
+    <div class="setnote">Muting a single chat is in its <b>⋮</b> menu. An @mention still pings you in a muted chat. It silences texts from that chat only.</div>
     ${mutedChats.length ? `<div class="setcard" style="margin-top:10px">${mutedChats.map(x => `<div class="setrow static"><div class="tx"><b>🔕 ${esc(convTitle(x.c))}</b></div><button class="btn ghost small" data-unmute="${x.id}">Unmute</button></div>`).join('')}</div>` : ''}
 
     <h4>Privacy</h4>
     <div class="setcard">
       ${row('showTyping', 'Show when I’m typing', 'Others in the chat see “typing…” while you write. Turn off to type in private.', notifSet.showTyping !== false)}
+      ${row('sendReceipts', 'Read ticks', '✓✓ shows when people have seen your messages. Turn off and nobody sees yours (and you won’t see theirs).', notifSet.sendReceipts !== false)}
+    </div>
+
+    <h4>Appearance</h4>
+    <div class="setcard">${appearanceHtml()}</div>
+
+    <h4>Help</h4>
+    <div class="setcard">
+      <div class="setrow static"><div class="tx"><b>Help &amp; tips</b><small>Answers to common questions and shortcuts.</small></div><button class="btn small" data-help="help">Open</button></div>
+      <div class="setrow static"><div class="tx"><b>Welcome tour</b><small>A 30-second walkthrough of the features.</small></div><button class="btn small" data-help="tour">Start</button></div>
     </div>
 
     <h4>Desktop pop-ups</h4>
@@ -2320,8 +2465,7 @@ function typingLabel(c) {
 function paintTyping(convId) {
   const c = getConv(convId); if (!c) return;
   const label = typingLabel(c);
-  const sub = document.querySelector('#list .row[data-id="' + convId + '"] .t span');
-  if (sub) { sub.textContent = (c.is_group ? 'Group · ' : '') + convSub(c); sub.classList.toggle('typing', !!label); }
+  paintRowPreview(convId);
   if (convId === activeId) {
     $('#chSub').textContent = convSub(c); $('#chSub').classList.toggle('typing', !!label);
     const bar = $('#typingBar'), box = $('#msgs');
@@ -2420,6 +2564,717 @@ function paintFav() {
   b.title = on ? 'Remove from favourites' : 'Add to favourites';
 }
 $('#favBtn').onclick = () => { const c = activeId && getConv(activeId); if (c) toggleFav(favKeyOf(c)); };
+
+/* ================================================================
+   v5 FEATURES
+   Everything below is saved on THIS device (localStorage, per account) or sent live between
+   people who are online. No database changes needed.
+   ================================================================ */
+
+/* ---------- per-account storage ---------- */
+const LS = {
+  k: n => 'cb:' + (typeof me !== 'undefined' && me ? me.id : '-') + ':' + n,
+  get(n, d) { try { const v = localStorage.getItem(this.k(n)); return v == null ? d : JSON.parse(v); } catch { return d; } },
+  set(n, v) { try { localStorage.setItem(this.k(n), JSON.stringify(v)); } catch {} },
+  del(n) { try { localStorage.removeItem(this.k(n)); } catch {} }
+};
+let lastRead = {}, forcedUnread = new Set(), archived = new Set(), pins = {}, stars = {}, seen = {};
+let lastMsg = {}, unreadN = {}, showArch = false;
+const escRe = s => String(s).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+function loadLocal() {
+  lastRead = LS.get('lastRead', {});
+  forcedUnread = new Set(LS.get('forced', []));
+  archived = new Set(LS.get('archived', []));
+  pins = LS.get('pins', {});
+  stars = LS.get('stars', {});
+  seen = LS.get('seen', {});
+}
+const saveArchived = () => LS.set('archived', [...archived]);
+const saveForced = () => LS.set('forced', [...forcedUnread]);
+
+/* ---------- safe message HTML (fixes: messages could carry scripts) ---------- */
+const SAFE_TAGS = new Set(['B', 'I', 'U', 'S', 'STRONG', 'EM', 'DEL', 'STRIKE', 'BR', 'CODE', 'PRE', 'A', 'IMG', 'SPAN']);
+const DROP_TAGS = new Set(['SCRIPT', 'STYLE', 'IFRAME', 'OBJECT', 'EMBED', 'LINK', 'META', 'SVG', 'MATH', 'FORM', 'INPUT', 'BUTTON', 'TEXTAREA', 'SELECT', 'VIDEO', 'AUDIO', 'SOURCE', 'BASE', 'TEMPLATE', 'NOSCRIPT', 'FRAME', 'FRAMESET']);
+function cleanNode(node) {
+  [...node.childNodes].forEach(ch => {
+    if (ch.nodeType === 3) return;
+    if (ch.nodeType !== 1) { ch.remove(); return; }
+    const tag = ch.tagName;
+    if (DROP_TAGS.has(tag)) { ch.remove(); return; }
+    if (!SAFE_TAGS.has(tag)) { cleanNode(ch); ch.replaceWith(...ch.childNodes); return; }       // unknown tag: keep its words, lose the tag
+    if (tag === 'IMG') {
+      const ok = ch.getAttribute('data-cb-attachment') === 'image' && ch.getAttribute('data-path');
+      if (!ok) { ch.remove(); return; }
+      const keep = { 'data-cb-attachment': 'image', 'data-path': ch.getAttribute('data-path'), 'data-name': ch.getAttribute('data-name') || '', alt: ch.getAttribute('alt') || '' };
+      [...ch.attributes].forEach(a => ch.removeAttribute(a.name));
+      Object.entries(keep).forEach(([k, v]) => ch.setAttribute(k, v));
+      ch.setAttribute('style', 'cursor:zoom-in');
+      return;
+    }
+    if (tag === 'A') {
+      const href = ch.getAttribute('href') || '';
+      [...ch.attributes].forEach(a => ch.removeAttribute(a.name));
+      if (/^(https?:|mailto:)/i.test(href.trim())) { ch.setAttribute('href', href.trim()); ch.setAttribute('target', '_blank'); ch.setAttribute('rel', 'noopener noreferrer'); }
+    } else {
+      [...ch.attributes].forEach(a => ch.removeAttribute(a.name));
+    }
+    cleanNode(ch);
+  });
+}
+function safeHtml(html) {
+  const t = document.createElement('template');
+  t.innerHTML = String(html ?? '');
+  cleanNode(t.content);
+  const d = document.createElement('div'); d.appendChild(t.content);
+  return d.innerHTML;
+}
+const plainOf = html => { const t = document.createElement('template'); t.innerHTML = String(html ?? ''); return (t.content.textContent || '').trim(); };
+
+/* ---------- little popup menu (used by chat list, chat header) ---------- */
+function closePop() { const m = document.getElementById('popMenu'); if (m) m.remove(); }
+function popMenu(anchor, items, opts = {}) {
+  closePop();
+  const m = document.createElement('div'); m.id = 'popMenu';
+  m.innerHTML = items.map((it, i) => it.sep ? '<hr>' : `<button data-i="${i}" class="${it.danger ? 'danger' : ''}"><span class="ic">${it.icon || ''}</span><span>${esc(it.label)}</span></button>`).join('');
+  document.body.appendChild(m);
+  const r = anchor.getBoundingClientRect ? anchor.getBoundingClientRect() : { left: anchor.x, right: anchor.x, top: anchor.y, bottom: anchor.y };
+  const w = m.offsetWidth, h = m.offsetHeight;
+  let left = opts.left ? r.left : r.right - w;
+  left = Math.min(Math.max(8, left), Math.max(8, innerWidth - w - 8));
+  let top = r.bottom + 6; if (top + h > innerHeight - 8) top = Math.max(8, r.top - h - 6);
+  m.style.left = left + 'px'; m.style.top = top + 'px';
+  m.onclick = e => { const b = e.target.closest('button'); if (!b) return; e.stopPropagation(); closePop(); const it = items[+b.dataset.i]; if (it && it.fn) it.fn(); };
+  setTimeout(() => document.addEventListener('click', closePop, { once: true }), 0);
+}
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closePop(); });
+window.addEventListener('resize', closePop);
+
+/* ---------- chat list: previews, unread counts, archive, mark unread, drafts ---------- */
+function fmtWhen(iso) {
+  if (!iso) return '';
+  const d = new Date(iso), n = new Date();
+  if (isNaN(d)) return '';
+  if (d.toDateString() === n.toDateString()) return d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+  const y = new Date(n); y.setDate(n.getDate() - 1);
+  if (d.toDateString() === y.toDateString()) return 'Yesterday';
+  if (n - d < 6 * 864e5) return d.toLocaleDateString([], { weekday: 'short' });
+  return d.toLocaleDateString([], { day: 'numeric', month: 'short' });
+}
+function mentionsMe(m) {
+  const u = myProfile && myProfile.username; if (!u) return false;
+  return new RegExp('(^|[^\\w])@' + escRe(u) + '(?![\\w])', 'i').test(plainOf(m.body));
+}
+function noteMsg(m) {
+  const cur = lastMsg[m.conversation_id];
+  if (cur && new Date(cur.at) >= new Date(m.created_at)) return;
+  lastMsg[m.conversation_id] = { id: m.id, at: m.created_at, text: msgSnippet(m), sender: m.sender_id, mine: m.sender_id === me.id };
+}
+function noteIncoming(m) {
+  noteMsg(m);
+  if (m.sender_id === me.id) return;
+  const cid = m.conversation_id;
+  if (archived.has(cid) && (!isMuted(cid) || mentionsMe(m))) { archived.delete(cid); saveArchived(); }
+  if (cid !== activeId || document.hidden) { unreadN[cid] = Math.min(99, (unreadN[cid] || 0) + 1); unread.add(cid); }
+}
+function markRead(cid) {
+  const at = lastMsg[cid] && lastMsg[cid].at;
+  if (at && lastRead[cid] !== at) { lastRead[cid] = at; LS.set('lastRead', lastRead); }
+  unreadN[cid] = 0; unread.delete(cid);
+  if (forcedUnread.delete(cid)) saveForced();
+}
+async function loadPreviews() {
+  if (!me || !convs.length) return;
+  const ids = convs.map(c => c.id);
+  try {
+    const { data, error } = await sb.from('messages').select('id,conversation_id,sender_id,body,file_name,file_type,created_at')
+      .in('conversation_id', ids).order('created_at', { ascending: false }).limit(Math.min(500, ids.length * 25));
+    if (error || !data) return;
+    const per = {};
+    data.forEach(m => { (per[m.conversation_id] = per[m.conversation_id] || []).push(m); });
+    for (const c of convs) {
+      let list = per[c.id];
+      if (!list && ids.length <= 25) {                  // quiet chat: its last message was outside the window
+        const r = await sb.from('messages').select('id,conversation_id,sender_id,body,file_name,file_type,created_at').eq('conversation_id', c.id).order('created_at', { ascending: false }).limit(1);
+        list = r.data || [];
+      }
+      if (!list || !list.length) continue;
+      noteMsg(list[0]);
+      if (lastRead[c.id] == null) { lastRead[c.id] = list[0].created_at; continue; }       // first time on this device: everything counts as read
+      const t = new Date(lastRead[c.id]).getTime();
+      const n = list.filter(m => m.sender_id !== me.id && new Date(m.created_at).getTime() > t).length;
+      if (n && c.id !== activeId) { unreadN[c.id] = Math.min(99, n); unread.add(c.id); }
+    }
+    LS.set('lastRead', lastRead);
+    forcedUnread.forEach(id => { if (getConv(id)) { unreadN[id] = unreadN[id] || 1; unread.add(id); } });
+  } catch (e) { console.warn('[Chatterbox] previews:', e && e.message); }
+  if (tab === 'chats') renderChats();
+}
+const draftOf = id => { try { return localStorage.getItem(LS.k('draft:' + id)) || ''; } catch { return ''; } };
+function saveDraft(id, text) { if (!id || !me) return; try { text && text.trim() ? localStorage.setItem(LS.k('draft:' + id), text) : localStorage.removeItem(LS.k('draft:' + id)); } catch {} }
+function draftSwitch(newId) {
+  const t = $('#text');
+  if (activeId && activeId !== newId) saveDraft(activeId, t.value);
+  if (activeId !== newId) { t.value = draftOf(newId); t.style.height = 'auto'; t.style.height = Math.min(t.scrollHeight, 230) + 'px'; }
+}
+let draftTimer = null;
+function draftInput() { clearTimeout(draftTimer); const id = activeId; draftTimer = setTimeout(() => { saveDraft(id, $('#text').value); paintRowPreview(id); }, 350); }
+
+function rowPreviewHtml(c) {
+  const ty = typingLabel(c);
+  if (ty) return esc(ty);
+  const dr = c.id !== activeId ? draftOf(c.id) : '';
+  if (dr.trim()) return '<span class="draft">Draft:</span> ' + esc(dr.replace(/\s+/g, ' ').slice(0, 60));
+  const lm = lastMsg[c.id];
+  if (!lm) return esc((c.is_group ? 'Group · ' : '') + convSub(c));
+  const who = lm.mine ? 'You: ' : (c.is_group ? (nameFor(lm.sender) || 'Someone') + ': ' : '');
+  return esc(who + lm.text);
+}
+function paintRowPreview(id) {
+  const c = getConv(id); if (!c) return;
+  const sub = document.querySelector('#list .row[data-id="' + id + '"] .t > span');
+  if (sub) { sub.innerHTML = rowPreviewHtml(c); sub.classList.toggle('typing', !!typingLabel(c)); }
+}
+const isFavC = c => favs.has(favKeyOf(c));
+function chatRowHtml(c) {
+  const fav = isFavC(c), lm = lastMsg[c.id], n = unreadN[c.id] || 0, ty = !!typingLabel(c);
+  const when = lm ? fmtWhen(lm.at) : '';
+  const badge = n ? `<span class="ubadge ${isMuted(c.id) ? 'quiet' : ''}">${n > 99 ? '99+' : n}</span>` : '';
+  return `
+    <div class="row ${c.id === activeId ? 'on' : ''} ${n ? 'unread' : ''}" data-id="${c.id}">
+      <div class="av" data-uid="${dmOther(c)}" style="${avStyle(convAvatar(c))}">${avInner(convAvatar(c), convTitle(c))}</div>
+      <div class="t"><b>${esc(convTitle(c))}${fav ? '<span class="favico" title="Favourite">★</span>' : ''}${isMuted(c.id) ? '<span class="mutedico" title="Muted">🔕</span>' : ''}</b><span class="${ty ? 'typing' : ''}">${rowPreviewHtml(c)}</span></div>
+      <div class="rcol"><time class="${n ? 'new' : ''}">${esc(when)}</time><div class="rr">${badge}<button class="rmenu" data-menu="${c.id}" title="More" aria-label="More">⋮</button></div></div>
+    </div>`;
+}
+function renderChats() {
+  const el = $('#list');
+  if (!convs.length) { el.innerHTML = '<div class="empty">No chats yet.<br>Go to <b>People</b> to find someone, or make a group.</div>'; return; }
+  const vis = convs.filter(c => !archived.has(c.id)), arch = convs.filter(c => archived.has(c.id));
+  const fav = vis.filter(isFavC), rest = vis.filter(c => !isFavC(c));
+  let h = '';
+  if (fav.length) h += '<div class="sect">★ Favourites</div>' + fav.map(chatRowHtml).join('') + (rest.length ? '<div class="sect">All chats</div>' : '');
+  h += rest.map(chatRowHtml).join('');
+  if (!vis.length) h += '<div class="empty">All your chats are archived.</div>';
+  if (arch.length) h += `<button class="archrow" id="archToggle"><span>🗄️ Archived (${arch.length})</span><span>${showArch ? '▲' : '▼'}</span></button>` + (showArch ? arch.map(chatRowHtml).join('') : '');
+  el.innerHTML = h;
+  el.querySelectorAll('.row').forEach(r => {
+    r.onclick = () => openConv(r.dataset.id);
+    r.oncontextmenu = e => { e.preventDefault(); rowMenu(r.dataset.id, { x: e.clientX, y: e.clientY }, true); };
+  });
+  el.querySelectorAll('.rmenu').forEach(b => b.onclick = e => { e.stopPropagation(); rowMenu(b.dataset.menu, b); });
+  const at = $('#archToggle'); if (at) at.onclick = () => { showArch = !showArch; renderChats(); };
+  refreshOnline();
+}
+function rowMenu(id, anchor, left) {
+  const c = getConv(id); if (!c) return;
+  const n = unreadN[id] || 0, isArch = archived.has(id);
+  popMenu(anchor, [
+    { icon: isFavC(c) ? '★' : '☆', label: isFavC(c) ? 'Remove from favourites' : 'Add to favourites', fn: () => toggleFav(favKeyOf(c)) },
+    { icon: n ? '✔️' : '🔵', label: n ? 'Mark as read' : 'Mark as unread', fn: () => { if (n) markRead(id); else { forcedUnread.add(id); saveForced(); unreadN[id] = 1; unread.add(id); } renderChats(); } },
+    { icon: isMuted(id) ? '🔔' : '🔕', label: isMuted(id) ? 'Unmute' : 'Mute', fn: () => setMuted(id, !isMuted(id)) },
+    { icon: '🗄️', label: isArch ? 'Unarchive' : 'Archive', fn: () => { isArch ? archived.delete(id) : archived.add(id); saveArchived(); renderChats(); } }
+  ], { left });
+}
+
+/* ---------- read ticks ✓ ✓✓ (live between people who are online; remembered on this device) ---------- */
+const receiptsOn = () => notifSet.sendReceipts !== false;
+function tickState(m) {
+  const c = getConv(m.conversation_id); if (!c) return 1;
+  const others = c.conversation_members.map(x => x.user_id).filter(u => u !== me.id);
+  if (!others.length || !receiptsOn()) return 1;
+  const sm = seen[m.conversation_id] || {}, t = new Date(m.created_at).getTime();
+  const n = others.filter(u => sm[u] && new Date(sm[u]).getTime() >= t).length;
+  return n === 0 ? 1 : n === others.length ? 3 : 2;
+}
+function paintTicks() {
+  document.querySelectorAll('#msgs .msg.me[data-mid] .tick').forEach(el => {
+    const m = msgCache[el.closest('.msg').dataset.mid]; if (!m) return;
+    const s = tickState(m);
+    el.textContent = s === 1 ? '✓' : '✓✓';
+    el.className = 'tick s' + s;
+    el.title = s === 1 ? 'Sent' : s === 2 ? 'Seen by some people' : 'Seen';
+  });
+}
+let seenSentAt = 0;
+function sendSeen(cid, force) {
+  const c = getConv(cid); if (!c) return;
+  markRead(cid);
+  if (!receiptsOn()) return;
+  const now = Date.now(); if (!force && now - seenSentAt < 1500) return; seenSentAt = now;
+  const at = lastMsg[cid] && lastMsg[cid].at; if (!at) return;
+  c.conversation_members.forEach(m => { if (m.user_id !== me.id && !blockedIds.has(m.user_id)) p2pSignal(m.user_id, 'seen', { conv: cid, upTo: at }).catch(() => {}); });
+}
+function askSeen(cid) {   // "has anyone read my messages since I was last here?"
+  const c = getConv(cid); if (!c || !receiptsOn()) return;
+  c.conversation_members.forEach(m => { if (m.user_id !== me.id && !blockedIds.has(m.user_id)) p2pSignal(m.user_id, 'seenq', { conv: cid }).catch(() => {}); });
+}
+function onSeen(p) {
+  if (!p || !p.from || !p.conv || !p.upTo || !me || p.from === me.id) return;
+  const c = getConv(p.conv); if (!c || !c.conversation_members.some(m => m.user_id === p.from)) return;
+  const sm = seen[p.conv] = seen[p.conv] || {};
+  if (!sm[p.from] || new Date(p.upTo) > new Date(sm[p.from])) { sm[p.from] = p.upTo; LS.set('seen', seen); if (p.conv === activeId) paintTicks(); }
+}
+function onSeenQ(p) {
+  if (!p || !p.from || !p.conv || !me || !receiptsOn() || blockedIds.has(p.from)) return;
+  const c = getConv(p.conv); if (!c || !c.conversation_members.some(m => m.user_id === p.from)) return;
+  if (lastRead[p.conv]) p2pSignal(p.from, 'seen', { conv: p.conv, upTo: lastRead[p.conv] }).catch(() => {});
+}
+window.addEventListener('focus', () => { if (activeId && !document.hidden) sendSeen(activeId); });
+document.addEventListener('visibilitychange', () => { if (activeId && !document.hidden) sendSeen(activeId); });
+
+/* ---------- message extras: formatting, mentions, link cards, ticks, stars, pins, threads ---------- */
+function formatInline(tx) {
+  const walker = document.createTreeWalker(tx, NodeFilter.SHOW_TEXT), nodes = [];
+  while (walker.nextNode()) {
+    const n = walker.currentNode;
+    if (n.parentElement && n.parentElement.closest('a,code,pre,button,.mention')) continue;
+    if (/[*_~`]/.test(n.nodeValue)) nodes.push(n);
+  }
+  const re = /(^|[\s(>])(`([^`\n]+)`|\*([^*\n]+)\*|_([^_\n]+)_|~([^~\n]+)~)(?=$|[\s).,!?:;<])/g;
+  nodes.forEach(node => {
+    const text = node.nodeValue; re.lastIndex = 0;
+    let m, last = 0, any = false; const frag = document.createDocumentFragment();
+    while ((m = re.exec(text))) {
+      const start = m.index + m[1].length;
+      frag.appendChild(document.createTextNode(text.slice(last, start)));
+      const el = document.createElement(m[3] != null ? 'code' : m[4] != null ? 'b' : m[5] != null ? 'i' : 's');
+      if (m[3] != null) el.className = 'fmt-code';
+      el.textContent = m[3] ?? m[4] ?? m[5] ?? m[6];
+      frag.appendChild(el); last = start + m[2].length; any = true;
+    }
+    if (any) { frag.appendChild(document.createTextNode(text.slice(last))); node.replaceWith(frag); }
+  });
+}
+function markMentions(tx, m) {
+  const c = getConv(m.conversation_id); if (!c) return;
+  const names = new Set(c.conversation_members.map(x => (x.profiles && x.profiles.username || '').toLowerCase()).filter(Boolean));
+  if (!names.size) return;
+  const walker = document.createTreeWalker(tx, NodeFilter.SHOW_TEXT), nodes = [];
+  while (walker.nextNode()) { const n = walker.currentNode; if (!n.parentElement.closest('a,code,pre,button') && n.nodeValue.includes('@')) nodes.push(n); }
+  const mine = ((myProfile && myProfile.username) || '').toLowerCase();
+  nodes.forEach(node => {
+    const text = node.nodeValue, re = /(^|[^\w])@([A-Za-z0-9_.]+)/g; let mm, last = 0, any = false; const frag = document.createDocumentFragment();
+    while ((mm = re.exec(text))) {
+      let tok = mm[2]; while (tok.endsWith('.')) tok = tok.slice(0, -1);
+      if (!names.has(tok.toLowerCase())) continue;
+      const start = mm.index + mm[1].length;
+      frag.appendChild(document.createTextNode(text.slice(last, start)));
+      const sp = document.createElement('span'); sp.className = 'mention' + (tok.toLowerCase() === mine ? ' me' : ''); sp.textContent = '@' + tok;
+      frag.appendChild(sp); last = start + 1 + tok.length; any = true;
+    }
+    if (any) { frag.appendChild(document.createTextNode(text.slice(last))); node.replaceWith(frag); }
+  });
+}
+function linkCards(tx) {
+  const links = tx.querySelectorAll('a.msg-link');
+  if (links.length !== 1) return;
+  const a = links[0];
+  if (tx.textContent.trim() !== a.textContent.trim() || tx.querySelector('.link-embed')) return;
+  try {
+    const u = new URL(a.href), path = (u.pathname + u.search).replace(/^\/$/, '');
+    a.classList.add('card');
+    a.innerHTML = `<span class="lc-ic">🔗</span><span class="lc-t"><b>${esc(u.hostname.replace(/^www\./, ''))}</b><small>${esc(path.length > 60 ? path.slice(0, 57) + '…' : (path || 'Open link'))}</small></span>`;
+  } catch {}
+}
+function decorateText(tx, m) {
+  if (/^↪ Forwarded\n/.test(tx.textContent) && tx.firstChild && tx.firstChild.nodeType === 3) {
+    const first = tx.firstChild; const rest = first.nodeValue.replace(/^↪ Forwarded\n/, '');
+    const lab = document.createElement('div'); lab.className = 'fwd'; lab.textContent = '↪ Forwarded';
+    first.nodeValue = rest; tx.insertBefore(lab, first);
+  }
+  formatInline(tx); markMentions(tx, m); linkCards(tx);
+}
+const isStarred = id => !!stars[id];
+const pinsOf = cid => pins[cid] || [];
+const isPinned = m => pinsOf(m.conversation_id).some(p => p.id === m.id);
+function decorateMsg(div, m) {
+  const mine = m.sender_id === me.id;
+  const tx = div.querySelector('.tx'); if (tx) decorateText(tx, m);
+  if (!mine && mentionsMe(m)) div.classList.add('mentioned');
+  const tm = div.querySelector('.tm');
+  if (tm) {
+    const first = tm.firstChild;
+    const badges = document.createElement('span'); badges.className = 'badges';
+    badges.innerHTML = (isStarred(m.id) ? '<span class="bs" title="Starred">⭐</span>' : '') + (isPinned(m) ? '<span class="bp" title="Pinned for you">📌</span>' : '');
+    tm.insertBefore(badges, first);
+    if (mine) { const t = document.createElement('span'); t.className = 'tick s1'; t.textContent = '✓'; const del = tm.querySelector('.del-msg'); del ? tm.insertBefore(t, del) : tm.appendChild(t); }
+  }
+  if (m.reply_to) refreshThreadChip(m.reply_to);
+  refreshThreadChip(m.id);
+  if (mine) paintTicks();
+}
+function repliesTo(id) { return Object.values(msgCache).filter(x => x.reply_to === id).sort((a, b) => new Date(a.created_at) - new Date(b.created_at)); }
+function refreshThreadChip(rootId) {
+  const div = document.querySelector('.msg[data-mid="' + rootId + '"]'); if (!div) return;
+  const n = repliesTo(rootId).length;
+  let chip = div.querySelector('.thr');
+  if (!n) { if (chip) chip.remove(); return; }
+  if (!chip) { chip = document.createElement('button'); chip.className = 'thr'; chip.type = 'button'; chip.onclick = e => { e.stopPropagation(); openThread(rootId); }; const after = div.querySelector('.reacts'); after ? after.after(chip) : div.appendChild(chip); }
+  chip.textContent = '💬 ' + n + (n === 1 ? ' reply' : ' replies');
+  if ($('#threadView') && !$('#threadView').classList.contains('hidden') && threadRoot === rootId) renderThread();
+}
+function refreshBadges(mid) {
+  const m = msgCache[mid], div = document.querySelector('.msg[data-mid="' + mid + '"]'); if (!m || !div) return;
+  const b = div.querySelector('.badges'); if (!b) return;
+  b.innerHTML = (isStarred(mid) ? '<span class="bs" title="Starred">⭐</span>' : '') + (isPinned(m) ? '<span class="bp" title="Pinned for you">📌</span>' : '');
+}
+
+/* message-menu actions */
+function msgAct(act, m) {
+  if (act === 'star') {
+    if (stars[m.id]) delete stars[m.id]; else stars[m.id] = { conv: m.conversation_id, text: msgSnippet(m), from: m.sender_id, at: m.created_at };
+    LS.set('stars', stars); refreshBadges(m.id);
+  } else if (act === 'pin') togglePin(m);
+  else if (act === 'thread') openThread(m.id);
+  else if (act === 'forward') openForward(m);
+}
+function togglePin(m) {
+  const cid = m.conversation_id, was = isPinned(m);
+  pins[cid] = pinsOf(cid).filter(p => p.id !== m.id);
+  if (!was) pins[cid].push({ id: m.id, text: msgSnippet(m), from: m.sender_id });
+  LS.set('pins', pins); refreshBadges(m.id); paintPinBar();
+}
+const starLabel = m => isStarred(m.id) ? '⭐ Unstar' : '⭐ Star';
+const pinLabel = m => isPinned(m) ? '📌 Unpin' : '📌 Pin';
+
+/* pinned bar */
+function paintPinBar() {
+  const bar = $('#pinBar'); if (!bar) return;
+  const list = pinsOf(activeId);
+  bar.classList.toggle('hidden', !list.length);
+  if (!list.length) return;
+  const p = list[list.length - 1];
+  bar.innerHTML = `<div class="pb" title="Pinned for you — tap to jump">📌 <b>${list.length > 1 ? 'Pinned (' + list.length + ')' : 'Pinned'}</b> <span>${esc(p.text)}</span></div><button class="x" title="Unpin" aria-label="Unpin">×</button>`;
+  bar.querySelector('.pb').onclick = () => jumpOrLoad(p.id);
+  bar.querySelector('.x').onclick = () => { pins[activeId] = list.slice(0, -1); LS.set('pins', pins); document.querySelectorAll('#msgs .msg').forEach(d => refreshBadges(d.dataset.mid)); paintPinBar(); };
+}
+async function jumpOrLoad(id) {
+  if (document.querySelector('.msg[data-mid="' + id + '"]')) return jumpTo(id);
+  try {
+    const cid = activeId;
+    const { data: t } = await sb.from('messages').select('*').eq('id', id).maybeSingle();
+    if (!t || t.conversation_id !== cid) return alert('That message isn’t available any more.');
+    const [before, after] = await Promise.all([
+      sb.from('messages').select('*').eq('conversation_id', cid).lt('created_at', t.created_at).order('created_at', { ascending: false }).limit(30),
+      sb.from('messages').select('*').eq('conversation_id', cid).gte('created_at', t.created_at).order('created_at', { ascending: true }).limit(100)
+    ]);
+    if (activeId !== cid) return;
+    $('#msgs').innerHTML = ''; lastDay = ''; msgCache = {}; reacts = {};
+    for (const m of [...(before.data || []).reverse(), ...(after.data || [])]) await appendMsg(m, false);
+    showLatestPill(true);
+    setTimeout(() => jumpTo(id), 50);
+  } catch (e) { alert('Couldn’t open that message.'); }
+}
+function showLatestPill(on) {
+  let p = $('#latestPill');
+  if (!on) { if (p) p.remove(); return; }
+  if (p) return;
+  p = document.createElement('button'); p.id = 'latestPill'; p.className = 'btn'; p.textContent = '⬇ Back to latest';
+  p.onclick = () => { p.remove(); openConv(activeId); };
+  $('#chatView').appendChild(p);
+}
+
+/* thread panel */
+let threadRoot = null;
+function openThread(rootId) {
+  threadRoot = rootId; $('#threadView').classList.remove('hidden'); renderThread();
+  setTimeout(() => { const i = $('#thText'); if (i) i.focus(); }, 50);
+}
+function closeThread() { threadRoot = null; $('#threadView').classList.add('hidden'); }
+async function renderThread() {
+  const root = msgCache[threadRoot]; if (!root) return closeThread();
+  const rows = [root, ...repliesTo(threadRoot)];
+  const html = await Promise.all(rows.map(async (m, i) => {
+    const mine = m.sender_id === me.id, nm = mine ? 'You' : (await nameOf(m.sender_id)).display_name;
+    return `<div class="thmsg ${mine ? 'me' : ''} ${i === 0 ? 'root' : ''}"><div class="thn">${esc(nm)} <small>${esc(fmtTime(m.created_at))}</small></div><div class="tht">${esc(msgSnippet(m))}</div></div>${i === 0 ? '<div class="thsep">' + (rows.length - 1) + (rows.length === 2 ? ' reply' : ' replies') + '</div>' : ''}`;
+  }));
+  const box = $('#thBody'); box.innerHTML = html.join(''); box.scrollTop = box.scrollHeight;
+}
+async function sendThread() {
+  const t = $('#thText'); let body = t.value.trim(); if (!body || !threadRoot || !activeId) return;
+  if (banGuard()) return;
+  const c = getConv(activeId);
+  if (c && !c.is_group) { currentBlockStatus = await getBlockStatus(dmOther(c), true); applyBanState(false); }
+  if (currentPairBlocked()) return;
+  body = cleanOrBlock(body); if (body === null) return;
+  if (!spamOk(body)) return;
+  const cid = activeId, root = threadRoot;
+  t.value = '';
+  const { data, error } = await sb.from('messages').insert({ conversation_id: cid, sender_id: me.id, body, reply_to: root }).select().single();
+  if (error) { t.value = body; return sendErr(error); }
+  if (activeId === cid) await appendMsg(data);
+  bumpConv(cid); renderThread();
+}
+
+/* forward (text only: photos and files live on the sender's device, so they can't be re-sent to another chat) */
+function openForward(m) {
+  if (m.file_path || /data-cb-attachment/.test(m.body || '')) return alert('Photos, voice messages and files can’t be forwarded yet. Text messages can.');
+  const list = convs.filter(c => c.id !== m.conversation_id || true);
+  openModal(`<h3>Forward to…</h3>
+    <div class="fwdprev">${esc(msgSnippet(m))}</div>
+    <div class="fwdlist">${list.map(c => `<label class="fwdrow"><input type="checkbox" value="${c.id}"><div class="av sm" style="${avStyle(convAvatar(c))}">${avInner(convAvatar(c), convTitle(c))}</div><span>${esc(convTitle(c))}</span></label>`).join('') || '<div class="empty">No chats yet.</div>'}</div>
+    <div class="err" id="fwdErr"></div>
+    <div class="actions"><button class="btn ghost" id="fwdCancel">Cancel</button><button class="btn" id="fwdGo" disabled>Send</button></div>`);
+  const go = $('#fwdGo');
+  $('#fwdCancel').onclick = closeModal;
+  $('#modal').querySelectorAll('.fwdrow input').forEach(i => i.onchange = () => {
+    const n = $('#modal').querySelectorAll('.fwdrow input:checked').length;
+    if (n > 5) { i.checked = false; $('#fwdErr').textContent = 'Pick up to 5 chats at a time.'; return; }
+    $('#fwdErr').textContent = ''; go.disabled = !n; go.textContent = n ? 'Send to ' + n : 'Send';
+  });
+  go.onclick = async () => {
+    if (banGuard()) return;
+    const ids = [...$('#modal').querySelectorAll('.fwdrow input:checked')].map(i => i.value);
+    go.disabled = true; go.textContent = 'Sending…';
+    const body = '↪ Forwarded\n' + (m.body || '');
+    let ok = 0, skipped = [];
+    for (const id of ids) {
+      const c = getConv(id);
+      if (c && !c.is_group) { const bs = await getBlockStatus(dmOther(c), true); if (bs.iBlocked || bs.theyBlockedMe) { skipped.push(convTitle(c)); continue; } }
+      const { data, error } = await sb.from('messages').insert({ conversation_id: id, sender_id: me.id, body }).select().single();
+      if (error) { skipped.push(c ? convTitle(c) : 'a chat'); if (/banned/i.test(error.message)) { loadMyBan(true).then(banGuard); break; } continue; }
+      ok++; if (id === activeId) appendMsg(data);
+      await new Promise(r => setTimeout(r, 900));
+    }
+    bumpConv(activeId || ids[0]);
+    closeModal();
+    if (skipped.length) alert('Forwarded to ' + ok + ' chat' + (ok === 1 ? '' : 's') + '. Couldn’t send to: ' + skipped.join(', ') + '.');
+  };
+}
+
+/* search in chat */
+let searchTimerC = null;
+function openSearch() {
+  const p = $('#searchPanel'); p.classList.remove('hidden'); $('#srcInput').value = ''; $('#srcList').innerHTML = '<div class="srcnote">Type to search this chat.</div>'; setTimeout(() => $('#srcInput').focus(), 30);
+}
+function closeSearch() { $('#searchPanel').classList.add('hidden'); }
+async function runSearch() {
+  const q = $('#srcInput').value.trim(), cid = activeId, list = $('#srcList');
+  if (q.length < 2) { list.innerHTML = '<div class="srcnote">Type at least 2 letters.</div>'; return; }
+  list.innerHTML = '<div class="srcnote">Searching…</div>';
+  const like = '%' + q.replace(/[\\%_]/g, c => '\\' + c) + '%';
+  const { data, error } = await sb.from('messages').select('id,sender_id,body,created_at,file_name,file_type').eq('conversation_id', cid).ilike('body', like).order('created_at', { ascending: false }).limit(60);
+  if (cid !== activeId || $('#srcInput').value.trim() !== q) return;
+  if (error) { list.innerHTML = '<div class="srcnote">Search failed: ' + esc(error.message) + '</div>'; return; }
+  const ql = q.toLowerCase();
+  const hits = (data || []).filter(m => plainOf(m.body).toLowerCase().includes(ql));
+  if (!hits.length) { list.innerHTML = '<div class="srcnote">Nothing found for “' + esc(q) + '”.</div>'; return; }
+  const re = new RegExp('(' + escRe(q) + ')', 'ig');
+  list.innerHTML = hits.map(m => {
+    const txt = plainOf(m.body).replace(/\s+/g, ' '), i = txt.toLowerCase().indexOf(ql), s = Math.max(0, i - 25);
+    const snip = (s ? '…' : '') + txt.slice(s, s + 110);
+    return `<button class="srcrow" data-id="${m.id}"><div class="sn">${esc(m.sender_id === me.id ? 'You' : nameFor(m.sender_id))} <small>${esc(fmtWhen(m.created_at))}</small></div><div class="st">${esc(snip).replace(re, '<mark>$1</mark>')}</div></button>`;
+  }).join('');
+  list.querySelectorAll('.srcrow').forEach(b => b.onclick = () => { closeSearch(); jumpOrLoad(b.dataset.id); });
+}
+document.addEventListener('keydown', e => { if (e.key === 'Escape') { closeSearch(); closeThread(); closeEmoji(); } });
+
+/* starred messages */
+function openStarred() {
+  const rows = Object.entries(stars).filter(([, s]) => s.conv === activeId).sort((a, b) => new Date(b[1].at) - new Date(a[1].at));
+  openModal(`<h3>⭐ Starred in this chat</h3>` + (rows.length ? `<div class="starlist">${rows.map(([id, s]) => `<div class="starrow" data-id="${id}"><div class="sn">${esc(s.from === me.id ? 'You' : nameFor(s.from))} <small>${esc(fmtWhen(s.at))}</small></div><div class="st">${esc(s.text)}</div><button class="btn ghost small" data-un="${id}">Unstar</button></div>`).join('')}</div>` : '<p class="muted2">Nothing starred yet. Tap a message and choose ⭐ Star.</p>') + `<div class="actions"><button class="btn ghost" id="stClose">Close</button></div>`);
+  $('#stClose').onclick = closeModal;
+  $('#modal').querySelectorAll('.starrow').forEach(r => r.onclick = e => { if (e.target.closest('[data-un]')) return; closeModal(); jumpOrLoad(r.dataset.id); });
+  $('#modal').querySelectorAll('[data-un]').forEach(b => b.onclick = () => { delete stars[b.dataset.un]; LS.set('stars', stars); refreshBadges(b.dataset.un); b.closest('.starrow').remove(); });
+}
+
+/* chat header menu */
+$('#chatMore').onclick = e => {
+  e.stopPropagation();
+  const c = activeId && getConv(activeId); if (!c) return;
+  const items = [
+    { icon: isFavC(c) ? '★' : '☆', label: isFavC(c) ? 'Remove from favourites' : 'Add to favourites', fn: () => toggleFav(favKeyOf(c)) },
+    { icon: '🔍', label: 'Search in chat', fn: openSearch },
+    { icon: '⭐', label: 'Starred messages', fn: openStarred },
+    { icon: isMuted(c.id) ? '🔔' : '🔕', label: isMuted(c.id) ? 'Unmute' : 'Mute', fn: () => setMuted(c.id, !isMuted(c.id)) },
+    { icon: '🗄️', label: archived.has(c.id) ? 'Unarchive' : 'Archive', fn: () => { archived.has(c.id) ? archived.delete(c.id) : archived.add(c.id); saveArchived(); renderChats(); } },
+    { icon: 'ℹ️', label: 'Chat info', fn: () => $('#infoBtn').click() }
+  ];
+  popMenu($('#chatMore'), items);
+};
+
+/* ---------- composer: emoji picker, @mentions, formatting shortcuts ---------- */
+const EMOJI = {
+  '😀': '😀 😃 😄 😁 😆 😅 🤣 😂 🙂 🙃 😉 😊 😇 🥰 😍 🤩 😘 😗 😚 😋 😛 😜 🤪 😝 🤗 🤭 🤫 🤔 🤐 😐 😑 😶 😏 😒 🙄 😬 😌 😔 😪 😴 😷 🤒 🤕 🤢 🤮 🥵 🥶 🥴 😵 🤯 🤠 🥳 😎 🤓 🧐 😕 😟 🙁 😮 😲 😳 🥺 😦 😨 😰 😢 😭 😱 😖 😞 😓 😩 😫 🥱 😤 😡 😠 🤬 😈 💀 💩 🤡 👻 👽 🤖',
+  '👍': '👍 👎 👌 ✌️ 🤞 🤟 🤘 🤙 👈 👉 👆 👇 ☝️ ✋ 🤚 🖐️ 🖖 👋 🤝 🙏 ✍️ 💪 🙌 👏 🤲 👐 🫶 🙋 🤷 🤦 💁 🙆 🙅 🙇 🧠 👀 👅 👄',
+  '❤️': '❤️ 🧡 💛 💚 💙 💜 🖤 🤍 🤎 💔 ❣️ 💕 💞 💓 💗 💖 💘 💝 💯 💢 💥 💫 💦 💨 🔥 ⭐ 🌟 ✨ ⚡ 🌈 ☀️ 🌙 ☁️ ❄️',
+  '🐶': '🐶 🐱 🐭 🐹 🐰 🦊 🐻 🐼 🐨 🐯 🦁 🐮 🐷 🐸 🐵 🙈 🙉 🙊 🐔 🐧 🐦 🦆 🦉 🦇 🐺 🐴 🦄 🐝 🦋 🐌 🐞 🐢 🐍 🐙 🐠 🐬 🐳 🦈 🐘 🦒 🌸 🌹 🌻 🌲 🍀',
+  '🍕': '🍎 🍊 🍋 🍌 🍉 🍇 🍓 🍒 🍑 🥭 🍍 🥝 🍅 🥑 🌽 🥕 🍞 🧀 🍳 🥞 🍔 🍟 🍕 🌭 🌮 🌯 🍝 🍜 🍣 🍤 🍦 🍩 🍪 🎂 🍰 🍫 🍬 🍿 ☕ 🍵 🥤 🍺',
+  '⚽': '⚽ 🏀 🏈 ⚾ 🎾 🏐 🏉 🎱 🏓 🏸 🥊 🏆 🥇 🎮 🎲 🎯 🎵 🎶 🎤 🎧 🎸 🎹 🎬 🎨 📚 ✏️ 💻 📱 📷 🎁 🎉 🎊 🎈 🚗 ✈️ 🚀 🏠 💡 💰 🔑 ⏰ ✅ ❌ ⭐ ❓ ❗'
+};
+let emojiTab = '😀';
+const recentEmoji = () => { try { return JSON.parse(localStorage.getItem('chatterbox-recent-emoji') || '[]'); } catch { return []; } };
+function closeEmoji() { const p = $('#emojiPanel'); if (p) p.classList.add('hidden'); }
+function renderEmoji() {
+  const p = $('#emojiPanel'), rec = recentEmoji();
+  const tabs = (rec.length ? ['🕘'] : []).concat(Object.keys(EMOJI));
+  if (!tabs.includes(emojiTab)) emojiTab = tabs[0];
+  const list = emojiTab === '🕘' ? rec : EMOJI[emojiTab].split(' ');
+  p.innerHTML = `<div class="emtabs">${tabs.map(t => `<button data-tab="${t}" class="${t === emojiTab ? 'on' : ''}">${t}</button>`).join('')}<span class="emfmt"><button data-fmt="*" title="Bold (Ctrl+B)"><b>B</b></button><button data-fmt="_" title="Italic (Ctrl+I)"><i>I</i></button><button data-fmt="~" title="Strikethrough"><s>S</s></button><button data-fmt="\`" title="Code">&lt;/&gt;</button></span></div>
+    <div class="emgrid">${list.map(e => `<button data-e="${e}">${e}</button>`).join('')}</div>`;
+}
+function insertAtCursor(text) {
+  const t = $('#text'), s = t.selectionStart ?? t.value.length, e = t.selectionEnd ?? t.value.length;
+  t.value = t.value.slice(0, s) + text + t.value.slice(e);
+  t.selectionStart = t.selectionEnd = s + text.length; t.focus();
+  t.dispatchEvent(new Event('input', { bubbles: true }));
+}
+function wrapSelection(mark) {
+  const t = $('#text'), s = t.selectionStart, e = t.selectionEnd, sel = t.value.slice(s, e);
+  if (!sel) { insertAtCursor(mark + mark); t.selectionStart = t.selectionEnd = s + mark.length; return; }
+  t.value = t.value.slice(0, s) + mark + sel + mark + t.value.slice(e);
+  t.selectionStart = s; t.selectionEnd = e + 2 * mark.length; t.focus();
+  t.dispatchEvent(new Event('input', { bubbles: true }));
+}
+$('#emojiBtn').onclick = e => {
+  e.stopPropagation();
+  const p = $('#emojiPanel'); if (!p.classList.contains('hidden')) return closeEmoji();
+  renderEmoji(); p.classList.remove('hidden');
+};
+$('#emojiPanel').onclick = e => {
+  e.stopPropagation();
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.tab) { emojiTab = b.dataset.tab; renderEmoji(); }
+  else if (b.dataset.fmt) wrapSelection(b.dataset.fmt);
+  else if (b.dataset.e) {
+    insertAtCursor(b.dataset.e);
+    try { const r = [b.dataset.e, ...recentEmoji().filter(x => x !== b.dataset.e)].slice(0, 24); localStorage.setItem('chatterbox-recent-emoji', JSON.stringify(r)); } catch {}
+  }
+};
+document.addEventListener('click', e => { if (!e.target.closest('#emojiPanel') && !e.target.closest('#emojiBtn')) closeEmoji(); });
+
+/* @mentions */
+let mentionSel = 0, mentionList = [];
+function mentionToken() {
+  const t = $('#text'), before = t.value.slice(0, t.selectionStart);
+  const m = /(^|\s)@([\w.]*)$/.exec(before);
+  return m ? { q: m[2], start: before.length - m[2].length - 1 } : null;
+}
+function updateMention() {
+  const pop = $('#mentionPop'), c = activeId && getConv(activeId), tok = mentionToken();
+  if (!c || !tok) { pop.classList.add('hidden'); mentionList = []; return; }
+  const q = tok.q.toLowerCase();
+  mentionList = c.conversation_members.map(m => m.profiles).filter(p => p && p.id !== me.id && p.username && (p.username.toLowerCase().startsWith(q) || (p.display_name || '').toLowerCase().startsWith(q))).slice(0, 6);
+  if (!mentionList.length) { pop.classList.add('hidden'); return; }
+  mentionSel = Math.min(mentionSel, mentionList.length - 1);
+  pop.innerHTML = mentionList.map((p, i) => `<button data-i="${i}" class="${i === mentionSel ? 'on' : ''}"><div class="av sm" style="${avStyle(p.avatar_url)}">${avInner(p.avatar_url, p.display_name)}</div><span><b>${esc(p.display_name)}</b> <small>@${esc(p.username)}</small></span></button>`).join('');
+  pop.classList.remove('hidden');
+}
+function pickMention(i) {
+  const p = mentionList[i], tok = mentionToken(); if (!p || !tok) return;
+  const t = $('#text'), end = t.selectionStart;
+  t.value = t.value.slice(0, tok.start) + '@' + p.username + ' ' + t.value.slice(end);
+  t.selectionStart = t.selectionEnd = tok.start + p.username.length + 2;
+  $('#mentionPop').classList.add('hidden'); mentionList = []; t.focus();
+  t.dispatchEvent(new Event('input', { bubbles: true }));
+}
+$('#mentionPop').onmousedown = e => { const b = e.target.closest('button'); if (b) { e.preventDefault(); pickMention(+b.dataset.i); } };
+/** called first thing from the message box's keydown; returns true when the key was used */
+function composerKey(e) {
+  if (!$('#mentionPop').classList.contains('hidden') && mentionList.length) {
+    if (e.key === 'ArrowDown') { mentionSel = (mentionSel + 1) % mentionList.length; updateMention(); e.preventDefault(); return true; }
+    if (e.key === 'ArrowUp') { mentionSel = (mentionSel - 1 + mentionList.length) % mentionList.length; updateMention(); e.preventDefault(); return true; }
+    if (e.key === 'Enter' || e.key === 'Tab') { pickMention(mentionSel); e.preventDefault(); return true; }
+    if (e.key === 'Escape') { $('#mentionPop').classList.add('hidden'); mentionList = []; e.preventDefault(); return true; }
+  }
+  if ((e.ctrlKey || e.metaKey) && !e.shiftKey && (e.key === 'b' || e.key === 'B')) { wrapSelection('*'); e.preventDefault(); return true; }
+  if ((e.ctrlKey || e.metaKey) && !e.shiftKey && (e.key === 'i' || e.key === 'I')) { wrapSelection('_'); e.preventDefault(); return true; }
+  return false;
+}
+$('#thSend').onclick = sendThread;
+$('#thText').onkeydown = e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendThread(); } };
+$('#thClose').onclick = closeThread;
+$('#srcClose').onclick = closeSearch;
+$('#srcInput').oninput = () => { clearTimeout(searchTimerC); searchTimerC = setTimeout(runSearch, 300); };
+
+/* ================================================================
+   LOOK: theme, accent colour, chat background, text size
+   ================================================================ */
+const LOOK_KEY = 'chatterbox-look-v1';
+const look = Object.assign({ theme: 'auto', accent: '', bg: '', size: 'm' }, (() => { try { return JSON.parse(localStorage.getItem(LOOK_KEY) || '{}'); } catch { return {}; } })());
+const ACCENTS = { '': 'Indigo', '#2563eb': 'Blue', '#0891b2': 'Teal', '#16a34a': 'Green', '#d97706': 'Orange', '#dc2626': 'Red', '#db2777': 'Pink', '#7c3aed': 'Purple', '#475569': 'Slate' };
+const CHATBGS = { '': 'None', 'rgba(79,70,229,.07)': 'Indigo', 'rgba(34,197,94,.09)': 'Green', 'rgba(245,158,11,.10)': 'Sand', 'rgba(244,63,94,.07)': 'Rose', 'rgba(100,116,139,.14)': 'Slate' };
+function applyLook() {
+  const root = document.documentElement;
+  look.theme === 'auto' ? root.removeAttribute('data-theme') : root.setAttribute('data-theme', look.theme);
+  if (look.accent) { root.style.setProperty('--accent', look.accent); root.style.setProperty('--me', look.accent); } else { root.style.removeProperty('--accent'); root.style.removeProperty('--me'); }
+  root.style.setProperty('--chatbg', look.bg || 'transparent');
+  root.style.setProperty('--msgfs', { s: '13px', m: '15px', l: '17px' }[look.size] || '15px');
+  try { const dark = look.theme === 'dark' || (look.theme === 'auto' && matchMedia('(prefers-color-scheme:dark)').matches); const mt = document.querySelector('meta[name=theme-color]'); if (mt) mt.setAttribute('content', look.accent || (dark ? '#6366f1' : '#4f46e5')); } catch {}
+}
+function setLook(k, v) { look[k] = v; try { localStorage.setItem(LOOK_KEY, JSON.stringify(look)); } catch {} applyLook(); }
+applyLook();
+function appearanceHtml() {
+  const seg = (k, opts) => `<div class="seg">${opts.map(([v, l]) => `<button data-look="${k}" data-v="${v}" class="${look[k] === v ? 'on' : ''}">${l}</button>`).join('')}</div>`;
+  const sw = (k, map) => `<div class="swatches">${Object.entries(map).map(([v, l]) => `<button data-look="${k}" data-v="${v}" class="sw ${look[k] === v ? 'on' : ''}" title="${l}" aria-label="${l}" style="--c:${v || '#4f46e5'}${k === 'bg' && !v ? ';background:transparent' : ''}">${look[k] === v ? '✓' : ''}</button>`).join('')}</div>`;
+  return `<div class="setrow static col"><div class="tx"><b>Theme</b></div>${seg('theme', [['auto', '🖥️ Auto'], ['light', '☀️ Light'], ['dark', '🌙 Dark']])}</div>
+    <div class="setrow static col"><div class="tx"><b>Colour</b></div>${sw('accent', ACCENTS)}</div>
+    <div class="setrow static col"><div class="tx"><b>Chat background</b></div>${sw('bg', CHATBGS)}</div>
+    <div class="setrow static col"><div class="tx"><b>Text size</b></div>${seg('size', [['s', 'Small'], ['m', 'Normal'], ['l', 'Large']])}</div>`;
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('#setBody [data-look]'); if (b) { setLook(b.dataset.look, b.dataset.v); renderSettings(); return; }
+  const h = e.target.closest('#setBody [data-help]'); if (h) { h.dataset.help === 'tour' ? startTour() : openHelp(); }
+});
+
+/* ================================================================
+   WELCOME TOUR + HELP
+   ================================================================ */
+const TOUR = [
+  ['👋', 'Welcome to Chatterbox', 'Chat one-to-one or in groups, send photos and voice messages, and make voice or video calls. Here’s a 30-second tour.'],
+  ['💬', 'Chats and People', 'Your conversations are under <b>Chats</b>. Use <b>People</b> to find someone by name or username, add them as a contact and start a chat.'],
+  ['⭐', 'Keep things tidy', 'Tap <b>⋮</b> on any chat to favourite it (it moves to the top), mute it, archive it or mark it unread. Unsent text is saved as a draft.'],
+  ['😊', 'Say it your way', 'Use the <b>😊</b> button for emoji. Type <b>@</b> in a group to mention someone. Wrap words in <b>*stars*</b> for bold, <b>_underscores_</b> for italics, <b>~tildes~</b> to strike through.'],
+  ['👆', 'Tap a message', 'Tap any message to react, reply, <b>forward</b>, <b>star</b> or <b>pin</b> it, or open a <b>thread</b> so busy chats stay tidy.'],
+  ['🔔', 'Your notifications, your rules', 'The <b>🔔</b> turns all alerts on or off. In <b>⚙️ Settings</b> you can snooze, silence calls, hide typing and read ticks, and pick a dark theme and colours.']
+];
+let tourI = 0;
+function startTour() { tourI = 0; showTour(); }
+function showTour() {
+  const [ic, h, p] = TOUR[tourI], last = tourI === TOUR.length - 1;
+  openModal(`<div class="tour"><div class="tic">${ic}</div><h3>${h}</h3><p>${p}</p>
+    <div class="tdotsrow">${TOUR.map((_, i) => `<i class="${i === tourI ? 'on' : ''}"></i>`).join('')}</div>
+    <div class="actions" style="justify-content:space-between"><button class="btn ghost" id="tSkip">${last ? 'Close' : 'Skip'}</button><span style="display:flex;gap:8px">${tourI ? '<button class="btn ghost" id="tBack">Back</button>' : ''}<button class="btn" id="tNext">${last ? 'Get started' : 'Next'}</button></span></div></div>`);
+  $('#tSkip').onclick = finishTour; $('#tNext').onclick = () => last ? finishTour() : (tourI++, showTour());
+  const b = $('#tBack'); if (b) b.onclick = () => { tourI--; showTour(); };
+}
+function finishTour() { closeModal(); LS.set('toured', 1); }
+function maybeTour() { if (!me || LS.get('toured', 0) || window.__lockShown) return; setTimeout(() => { if (me && !window.__lockShown && !LS.get('toured', 0) && $('#modalWrap').classList.contains('hidden')) startTour(); }, 1500); }
+
+function openHelp() {
+  const q = (t, a) => `<details class="faq"><summary>${t}</summary><div>${a}</div></details>`;
+  $('#helpBody').innerHTML = `
+    <h4>Quick tips</h4>
+    <div class="setcard faqs">
+      ${q('How do I start a chat?', 'Open <b>People</b>, search for a name or username and tap <b>Chat</b>. For a group, tap <b>+ New group</b> on the Chats tab.')}
+      ${q('What can I do with a message?', 'Tap it. You can react, reply, copy, forward (text), star, pin, or open a thread. Your own messages also have a 🗑️ to delete them for everyone.')}
+      ${q('How do I format text?', 'Put <b>*stars*</b> around words for bold, <b>_underscores_</b> for italics, <b>~tildes~</b> for strikethrough and <b>`backticks`</b> for code. Ctrl+B and Ctrl+I do bold and italic on selected text.')}
+      ${q('How do I mention someone?', 'In a chat, type <b>@</b> and pick a name. They’ll see it highlighted, and a mention still pings them even if the chat is muted.')}
+      ${q('What are the ticks?', '<b>✓</b> sent. <b>✓✓</b> seen. They update when the other person is online. You can turn read ticks off in Settings → Privacy (then you won’t see theirs either).')}
+      ${q('What is a thread?', 'Open a message and choose Thread to see every reply to it in one place, and reply there without cluttering the main chat.')}
+      ${q('What does pin do?', 'It keeps an important message at the top of that chat for you. Pins, stars, archived chats and drafts are saved on this device.')}
+      ${q('Why can’t I forward a photo?', 'Photos and files stay on the sender’s device and are shared directly, so they can’t be re-sent to another chat. Text can be forwarded.')}
+      ${q('How do I silence things?', 'The 🔔 button turns everything off. In ⚙️ Settings you can snooze for a while, set calls to Quiet or Do not disturb, and mute single chats from their ⋮ menu.')}
+    </div>
+    <h4>Shortcuts</h4>
+    <div class="setcard"><div class="setrow static"><div class="tx"><b>Enter</b><small>Send · <b>Shift+Enter</b> new line · <b>Esc</b> close menus</small></div></div></div>
+    <div class="setcard" style="margin-top:10px"><div class="setrow static"><div class="tx"><b>Replay the tour</b><small>The short welcome walkthrough.</small></div><button class="btn small" id="helpTour">Start</button></div></div>
+    <div style="height:30px"></div>`;
+  $('#helpTour').onclick = () => { $('#helpView').classList.add('hidden'); startTour(); };
+  $('#helpView').classList.remove('hidden');
+}
+$('#helpBack').onclick = () => $('#helpView').classList.add('hidden');
+
+/* ---------- start-up / shut-down ---------- */
+async function initV5() {
+  loadLocal(); lastMsg = {}; unreadN = {};
+  paintPinBar();
+  await loadPreviews();
+  maybeTour();
+}
+function resetV5() { lastRead = {}; forcedUnread = new Set(); archived = new Set(); pins = {}; stars = {}; seen = {}; lastMsg = {}; unreadN = {}; closeThread(); closeSearch(); closeEmoji(); closePop(); }
+
 
 /* ================================================================
    ADMIN + BANS
