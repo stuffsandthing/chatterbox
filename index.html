@@ -536,6 +536,14 @@ html[data-theme=light]{--bg:#f4f5f7;--panel:#fff;--text:#1c1e21;--muted:#6b7280;
 #snapTray .shot img{width:100%;height:100%;object-fit:cover;display:block}
 .shot .rm{position:absolute;top:-4px;right:-4px;width:20px;height:20px;padding:0;border-radius:50%;border:0;background:rgba(0,0,0,.75);color:#fff;font-size:11px}
 .shot.add{border:2px dashed var(--line);border-radius:10px;background:none;font-size:22px;color:var(--muted)}
+#snapView .stage video.fit{object-fit:contain}
+#snapView .stage .trim{position:absolute;top:8px;left:8px;right:8px;background:rgba(0,0,0,.7);color:#fff;border-radius:8px;padding:5px 8px;font-size:12px}
+#snapTray .shot video{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}
+#snapTray .shot .pick i{position:absolute;left:6px;bottom:5px;color:#fff;font-size:11px;font-style:normal;text-shadow:0 0 4px #000}
+.pimg video{width:100%;max-height:75vh;display:block;background:#000}
+.pimg .play{position:absolute;width:64px;height:64px;border-radius:50%;border:2px solid #fff;background:rgba(0,0,0,.55);color:#fff;font-size:20px}
+.vnote{position:absolute;left:12px;right:12px;bottom:34px;text-align:center;color:#fff;font-size:13px;background:rgba(0,0,0,.7);border-radius:8px;padding:7px 10px}
+#svStage video{width:100%;height:100%;object-fit:contain;pointer-events:none}
 #shutter{width:66px;height:66px;border-radius:50%;background:#fff;border:5px solid var(--accent)}
 /* story viewer */
 #storyView{position:fixed;inset:0;z-index:19;background:#000;color:#fff;display:flex;flex-direction:column;align-items:center}
@@ -745,7 +753,7 @@ html[data-theme=light]{--bg:#f4f5f7;--panel:#fff;--text:#1c1e21;--muted:#6b7280;
     </div>
     <div class="err" id="snapErr"></div>
     <div class="fnote" id="snapWho"></div>
-    <input type="file" id="snapFile" accept="image/*" class="hidden">
+    <input type="file" id="snapFile" accept="image/*,video/*" class="hidden">
   </div></div>
 </div>
 
@@ -5292,7 +5300,11 @@ const PV_SIDE = 480, PV_BYTES = 18 * 1024, PV_MAX_CHARS = 48000;
 const HD_SIDE = 1080, HD_QUALITY = 0.82;
 const PV_RE = /^data:image\/(webp|jpeg);base64,[A-Za-z0-9+/=]+$/;
 const POST_PREFIX = P2P_PREFIX + 'post/';
-const POST_COLS = 'id,author_id,kind,caption,local_day,created_at,expires_at,profiles:author_id(id,username,display_name,avatar_url),post_likes(user_id),post_comments(count)';
+const VIDEO_MAX_SEC = 60, VIDEO_SIDE = 1280, VIDEO_BPS = 2000000, AUDIO_BPS = 96000;
+const VIDEO_PICK_MAX = 500 * 1048576, VIDEO_SEND_MAX = 25 * 1048576, VIDEO_KEEP = 12;     // KEEP = friends' videos saved on this device
+const isVideoFile = f => /^video\//.test(f.type) || /\.(mp4|mov|m4v|webm)$/i.test(f.name || '');
+const mmss = s => Math.floor(s / 60) + ':' + String(Math.round(s) % 60).padStart(2, '0');
+const POST_COLS = 'id,author_id,kind,media,seconds,caption,local_day,created_at,expires_at,profiles:author_id(id,username,display_name,avatar_url),post_likes(user_id),post_comments(count)';
 const PAGE = 8;
 
 let stories = [], posts = [], moreposts = false, myDays = new Set(), reported = new Set();
@@ -5314,9 +5326,9 @@ function ago(ts) {
 }
 function feedError(error) {
   if (!error) return '';
-  if (/PGRST20[05]|42P01/.test(error.code || '') || /schema cache|does not exist/i.test(error.message || '')) return 'The feed isn’t set up yet. Run posts-setup.sql in Supabase (SQL Editor), then tap ↻.';
+  if (/PGRST20[05]|42P01/.test(error.code || '') || /schema cache|does not exist/i.test(error.message || '')) return 'The feed needs setting up. Run the newest posts-setup.sql in Supabase (SQL Editor), then tap ↻.';
   if (/banned/i.test(error.message || '')) return 'You can’t do that while banned.';
-  if (/story full/i.test(error.message || '')) return 'Your story already has ' + STORY_MAX + ' photos. Delete one, or wait for one to expire.';
+  if (/story full/i.test(error.message || '')) return 'Your story is already full (' + STORY_MAX + '). Delete one, or wait for one to expire.';
   if (/daily limit/i.test(error.message || '')) return 'You’ve hit today’s posting limit. Try again tomorrow.';
   if (/row-level security/i.test(error.message || '')) return 'You’re not allowed to do that.';
   return error.message || 'Something went wrong.';
@@ -5494,7 +5506,47 @@ function postHtml(p) {
     <div class="pbody">${p.caption ? `<div class="cap"><b>${esc(who.display_name)}</b> ${esc(p.caption)}</div>` : ''}<div data-cmts class="hidden"></div></div>
   </article>`;
 }
+/* a video that isn't on this device yet comes straight from another browser, with a progress figure */
+async function getVideo(post, onPct) {
+  const path = postPath(post.id), had = await localFile(path);
+  const poll = had ? 0 : setInterval(() => {
+    const f = Object.values(p2pFetchers).find(f => f.cur && f.cur.path === path);
+    if (f && f.cur.size) onPct(Math.min(99, Math.round(f.cur.got / f.cur.size * 100)));
+  }, 250);
+  try {
+    const url = await getSharp(post);
+    if (url && !had) {                                      // keep only the newest few, videos are big
+      const list = [...LS.get('vids', []).filter(x => x !== post.id), post.id];
+      for (const old of list.splice(0, Math.max(0, list.length - VIDEO_KEEP))) { fileUrlMem.delete(postPath(old)); await FDB.del('got', postPath(old)); }
+      LS.set('vids', list);
+    }
+    return url;
+  } finally { clearInterval(poll); }
+}
+const offlineText = post => (post.profiles?.display_name || 'The poster') + ' needs to be online to play this video.';
+const pauseFeedVideos = () => document.querySelectorAll('#postList video').forEach(v => v.pause());
+async function fillVideo(box, post) {
+  const pv = await getPreview(post.id);
+  if (!box.isConnected) return;
+  const poster = (note) => {
+    box.innerHTML = `${pv ? `<img src="${esc(pv)}" alt="Video">` : '<div class="wait">Video</div>'}<button class="play" aria-label="Play video">▶</button><span class="q">🎬 ${post.seconds ? mmss(post.seconds) : 'Video'}</span>${note ? `<div class="vnote">${esc(note)}</div>` : ''}`;
+    box.querySelector('.play').onclick = play;
+  };
+  const play = async () => {
+    const b = box.querySelector('.play'); b.disabled = true; b.textContent = '…';
+    const url = await getVideo(post, p => { b.textContent = p + '%'; });
+    if (!box.isConnected) return;
+    if (!url) return poster(offlineText(post));
+    box.innerHTML = `<video src="${esc(url)}" controls playsinline preload="auto"></video>`;
+    const v = box.querySelector('video');
+    v.onplay = () => document.querySelectorAll('#postList video').forEach(o => { if (o !== v) o.pause(); });
+    v.onerror = () => { box.innerHTML = '<div class="wait">This device can’t play that video format.</div>'; };
+    if (feedOpen() && !viewer && !snap) v.play().catch(() => {});
+  };
+  poster();
+}
 async function fillImage(box, post) {
+  if (post.media === 'video') return fillVideo(box, post);
   const show = (src, sharp) => {
     box.innerHTML = `<img src="${esc(src)}" alt="Photo"><span class="q">${sharp ? 'HD' : 'Preview'}</span>`;
     const im = box.querySelector('img'); im.onclick = () => { if (sharp) imgTap(box, post, () => openLightbox(src, postPath(post.id), 'photo.jpg')); else imgTap(box, post, () => fillImage(box, post)); };
@@ -5543,7 +5595,7 @@ function openFeed() {
   if (feedLoadedAt) paintFeed(); else $('#postList').innerHTML = '<div class="empty">Loading…</div>';
   if (Date.now() - feedLoadedAt > 30000) refreshFeed();
 }
-function closeFeed() { $('#feedView').classList.add('hidden'); paintFeedDot(); }
+function closeFeed() { pauseFeedVideos(); $('#feedView').classList.add('hidden'); paintFeedDot(); }
 $('#tabFeed').onclick = openFeed;
 $('#feedBack').onclick = closeFeed;
 $('#feedRefresh').onclick = refreshFeed;
@@ -5612,7 +5664,7 @@ function postMenu(anchor, post) {
   setTimeout(() => document.addEventListener('click', function off(e) { if (!m.contains(e.target)) closePop(); document.removeEventListener('click', off); }), 0);
 }
 async function reportPost(id) {
-  if (!confirm('Report this photo to the admin?')) return;
+  if (!confirm('Report this to the admin?')) return;
   const { error } = await sb.from('post_reports').insert({ post_id: id, user_id: me.id });
   if (error && !/duplicate key/i.test(error.message)) return alert(feedError(error));
   alert('Reported. The admin can now see it and remove it.');
@@ -5623,7 +5675,7 @@ async function forgetLocal(id) {
   await Promise.all([PVDB.del(id), FDB.del('mine', path), FDB.del('got', path)]);
 }
 async function deletePost(id) {
-  if (!confirm('Delete this photo? It will be removed for everyone.')) return false;
+  if (!confirm('Delete this? It will be removed for everyone.')) return false;
   const { data, error } = await sb.from('posts').delete().eq('id', id).select('id');
   if (error || !data?.length) { alert(error ? feedError(error) : 'Could not delete that.'); return false; }
   await forgetLocal(id);
@@ -5637,6 +5689,7 @@ let viewer = null;
 function openStory(uid) {
   const queue = storyGroups(), gi = queue.findIndex(g => g.uid === uid); if (gi < 0) return;
   const seenSet = seenStories(), first = queue[gi].list.findIndex(s => !seenSet.has(s.id));
+  pauseFeedVideos();
   viewer = { queue, gi, list: queue[gi].list, i: Math.max(0, first), t: 0, last: 0, held: false, ready: false, raf: 0, token: 0 };
   $('#storyView').classList.remove('hidden');
   showStory();
@@ -5644,7 +5697,8 @@ function openStory(uid) {
 }
 function closeStory() {
   if (!viewer) return;
-  cancelAnimationFrame(viewer.raf); viewer = null;
+  cancelAnimationFrame(viewer.raf); viewer.video?.pause(); viewer = null;
+  $('#svSound')?.remove();
   $('#storyView').classList.add('hidden'); $('#svStage').innerHTML = '';
   if (me && feedOpen()) paintStoryRow();
   paintFeedDot();
@@ -5655,7 +5709,8 @@ function paintStoryLike(s) {
 }
 async function showStory() {
   const s = viewer.list[viewer.i], g = viewer.queue[viewer.gi], token = ++viewer.token;
-  viewer.t = 0; viewer.ready = false;
+  viewer.t = 0; viewer.ready = false; viewer.video?.pause(); viewer.video = null;
+  $('#svSound')?.remove();
   $('#svBars').innerHTML = viewer.list.map((_, i) => `<i><b style="width:${i < viewer.i ? 100 : 0}%"></b></i>`).join('');
   setAv($('#svAv'), g.who.avatar_url, g.who.display_name);
   $('#svName').textContent = s.author_id === me.id ? 'Your story' : g.who.display_name;
@@ -5672,12 +5727,44 @@ async function showStory() {
   const stage = $('#svStage'); stage.innerHTML = '<span>Loading…</span>';
   const live = () => viewer && viewer.token === token;
   const show = (src, sharp) => { stage.innerHTML = `<img src="${esc(src)}" alt="Story"><span class="q">${sharp ? 'HD' : 'Preview'}</span>`; viewer.ready = true; markSeen(s.id); };
+  if (s.media === 'video') return showStoryVideo(s, token);
   if (await localFile(postPath(s.id))) { const u = await cachedFileUrl(postPath(s.id), s.author_id); if (live()) show(u, true); return; }
   const pv = await getPreview(s.id);
   if (!live()) return;
   if (pv) show(pv, false); else { stage.innerHTML = '<span>Photo not ready. Tap to skip.</span>'; viewer.ready = true; }
   const sharp = await getSharp(s);
   if (sharp && live()) show(sharp, true);
+}
+async function showStoryVideo(s, token) {
+  const stage = $('#svStage'), live = () => viewer && viewer.token === token;
+  const pv = await getPreview(s.id);
+  if (!live()) return;
+  const still = text => { stage.innerHTML = `${pv ? `<img src="${esc(pv)}" alt="Video">` : ''}<div class="vnote">${esc(text)}</div>`; };
+  still('Getting video…');
+  const url = await getVideo(s, p => { if (live()) { const n = stage.querySelector('.vnote'); if (n) n.textContent = 'Getting video… ' + p + '%'; } });
+  if (!live()) return;
+  markSeen(s.id);
+  if (!url) { still(offlineText({ ...s, profiles: viewer.queue[viewer.gi].who })); viewer.ready = true; return; }
+  stage.innerHTML = `<video src="${esc(url)}" playsinline preload="auto"></video>`;
+  const v = stage.querySelector('video');
+  v.onerror = () => { if (live()) { still('This device can’t play that video format.'); viewer.video = null; viewer.ready = true; } };
+  $('#svClose').insertAdjacentHTML('beforebegin', '<button class="sbtn" id="svSound" title="Sound">🔊</button>');
+  const icon = () => { const b = $('#svSound'); if (b) b.textContent = v.muted ? '🔇' : '🔊'; };
+  $('#svSound').onclick = () => { v.muted = !v.muted; icon(); };
+  v.onvolumechange = icon;
+  viewer.video = v; viewer.seconds = s.seconds || 0;
+}
+/* the bar follows the video; holding, switching tab or opening a pop-up pauses it */
+function videoTick() {
+  const v = viewer.video, stop = viewer.held || document.hidden || !$('#modalWrap').classList.contains('hidden');
+  if (stop) { if (!v.paused) v.pause(); }
+  else if (v.paused && !v.ended && !v._starting) {
+    v._starting = true;
+    v.play().catch(e => { if (e.name === 'NotAllowedError') v.muted = true; }).finally(() => { v._starting = false; });
+  }
+  const length = isFinite(v.duration) && v.duration ? v.duration : viewer.seconds;
+  const bar = $('#svBars').children[viewer.i]?.firstChild; if (bar && length) bar.style.width = Math.min(100, v.currentTime / length * 100) + '%';
+  if (v.ended) storyStep(1);
 }
 function storyStep(d) {
   if (!viewer) return;
@@ -5693,6 +5780,7 @@ function storyStep(d) {
 function storyTick(now) {
   if (!viewer) return;
   const dt = viewer.last ? Math.min(100, now - viewer.last) : 0; viewer.last = now;
+  if (viewer.video) { videoTick(); if (viewer) viewer.raf = requestAnimationFrame(storyTick); return; }
   if (viewer.ready && !viewer.held && !document.hidden && $('#modalWrap').classList.contains('hidden')) viewer.t += dt;
   const bar = $('#svBars').children[viewer.i]?.firstChild; if (bar) bar.style.width = Math.min(100, viewer.t / STORY_MS * 100) + '%';
   if (viewer.t >= STORY_MS) storyStep(1);
@@ -5726,12 +5814,12 @@ const shotLimit = () => snap.kind === 'post' ? 1 : Math.max(0, STORY_MAX - snap.
 function openSnap(kind) {
   if (banGuardFeed()) return;
   if (feedMissing) return alert('The feed isn’t set up yet. Run posts-setup.sql in Supabase first.');
-  closeStory(); closeSnap();
+  pauseFeedVideos(); closeStory(); closeSnap();
   const s = snap = { kind, facing: 'user', stream: null, shots: [], sel: 0, camera: true, camRun: 0, used: myLiveStories(), busy: false };
   $('#snapView').classList.remove('hidden');
   $('#snapErr').textContent = '';
   const n = contacts.length;
-  $('#snapWho').innerHTML = n ? `Visible to the <b>${n}</b> ${n === 1 ? 'person' : 'people'} in your contacts. Location data is removed from photos.`
+  $('#snapWho').innerHTML = n ? `Visible to the <b>${n}</b> ${n === 1 ? 'person' : 'people'} in your contacts. Location data is removed from photos and videos.`
     : 'You have no contacts yet, so only you will see this. Add friends in the <b>People</b> tab.';
   startCam();
   // check how full your story really is (you may have posted from another device)
@@ -5749,22 +5837,23 @@ function paintSnap() {
   $('#kindStory').classList.toggle('on', story);
   $('#kindPost').classList.toggle('on', !story);
   $('#snapTitle').textContent = story ? 'Add to your story' : 'New post';
-  $('#snapCount').textContent = story ? `Your story: ${Math.min(STORY_MAX, s.used + n)} of ${STORY_MAX} photos` : 'A post is one photo.';
+  $('#snapCount').textContent = story ? `Your story: ${Math.min(STORY_MAX, s.used + n)} of ${STORY_MAX}` : 'A post is one photo or video.';
   const tray = $('#snapTray');
   tray.classList.toggle('hidden', !story || !n);
-  tray.innerHTML = s.shots.map((x, i) => `<div class="shot ${!s.camera && i === s.sel ? 'on' : ''}"><button class="pick" data-pick="${i}" aria-label="Photo ${i + 1}"><img src="${x.url}" alt=""></button><button class="rm" data-rm="${i}" aria-label="Remove photo ${i + 1}">✕</button></div>`).join('')
-    + (n < shotLimit() && !s.camera ? '<button class="shot add" data-more aria-label="Add another photo">＋</button>' : '');
+  tray.innerHTML = s.shots.map((x, i) => `<div class="shot ${!s.camera && i === s.sel ? 'on' : ''}"><button class="pick" data-pick="${i}" aria-label="Item ${i + 1}">${x.video ? `<video src="${x.url}#t=0.1" muted playsinline preload="metadata"></video><i>▶</i>` : `<img src="${x.url}" alt="">`}</button><button class="rm" data-rm="${i}" aria-label="Remove item ${i + 1}">✕</button></div>`).join('')
+    + (n < shotLimit() && !s.camera ? '<button class="shot add" data-more aria-label="Add another">＋</button>' : '');
   tray.querySelectorAll('[data-pick]').forEach(b => b.onclick = () => showShot(+b.dataset.pick));
   tray.querySelectorAll('[data-rm]').forEach(b => b.onclick = () => removeShot(+b.dataset.rm));
   const more = tray.querySelector('[data-more]'); if (more) more.onclick = startCam;
   $('#snapShareBox').classList.toggle('hidden', s.camera || !n);
   $('#snapCamBtns').classList.toggle('hidden', !s.camera);
-  if (!s.busy) $('#snapShare').textContent = n > 1 ? `Share ${n} photos` : 'Share';
+  if (!s.busy) $('#snapShare').textContent = n > 1 ? `Share all ${n}` : 'Share';
+  $('#snapRetake').textContent = s.shots[s.sel]?.video ? 'Replace' : 'Retake';
   $('#snapFile').multiple = story;
 }
 function setKind(kind) {
   const s = snap; if (!s || s.busy || s.kind === kind) return;
-  if (kind === 'post' && s.shots.length > 1) { $('#snapErr').textContent = 'A post is one photo. Remove the others first.'; return; }
+  if (kind === 'post' && s.shots.length > 1) { $('#snapErr').textContent = 'A post is one photo or video. Remove the others first.'; return; }
   s.kind = kind; $('#snapErr').textContent = '';
   if (s.camera) startCam(); else paintSnap();
 }
@@ -5774,7 +5863,7 @@ function stopCam() { if (!snap) return; snap.camRun++; snap.stream?.getTracks().
 function camButtons(live, full) {
   const n = snap.shots.length;
   $('#snapCamBtns').innerHTML = (full ? '' : live ? '<button class="btn ghost" id="camFlip">🔄 Flip</button><button id="shutter" title="Take photo" aria-label="Take photo"></button>' : '<button class="btn ghost" id="camRetry">📷 Use camera</button>')
-    + (full ? '' : `<button class="btn ghost" id="camFile">🖼️ Choose photo${snap.kind === 'story' ? 's' : ''}</button>`)
+    + (full ? '' : `<button class="btn ghost" id="camFile">🖼️ Photo or video</button>`)
     + (n ? `<button class="btn" id="camDone">✓ Done (${n})</button>` : '');
   const on = (id, fn) => { const el = $(id); if (el) el.onclick = fn; };
   on('#camFile', () => $('#snapFile').click());
@@ -5789,8 +5878,8 @@ async function startCam() {
   const run = s.camRun, full = s.shots.length >= shotLimit();
   const say = html => { $('#snapStage').innerHTML = `<span>${html}</span>`; };
   camButtons(false, full); paintSnap();
-  if (full) return say(`Your story is full (${STORY_MAX} of ${STORY_MAX}).<br>Delete a photo from it, or post instead.`);
-  if (call) return say('The camera is busy during a call.<br>Choose a photo instead.');
+  if (full) return say(`Your story is full (${STORY_MAX} of ${STORY_MAX}).<br>Delete something from it, or post instead.`);
+  if (call) return say('The camera is busy during a call.<br>Choose a photo or video instead.');
   say('Starting camera…');
   try {
     const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: s.facing, width: { ideal: 1440 }, height: { ideal: 1080 } }, audio: false });
@@ -5800,7 +5889,7 @@ async function startCam() {
     $('#snapStage video').srcObject = stream;
     camButtons(true);
   } catch (_) {
-    if (snap === s && s.camRun === run) say('No camera available.<br>Choose a photo instead.');
+    if (snap === s && s.camRun === run) say('No camera available.<br>Choose a photo or video instead.');
   }
 }
 /* look at one of the chosen photos and edit its caption */
@@ -5808,16 +5897,31 @@ function showShot(i) {
   const s = snap; if (!s || s.busy || !s.shots.length) return;
   stopCam(); s.camera = false; s.sel = Math.max(0, Math.min(i, s.shots.length - 1));
   const x = s.shots[s.sel];
-  $('#snapStage').innerHTML = `<img src="${x.url}" alt="Your photo" class="${x.fit ? 'fit' : ''}">`;
+  $('#snapStage').innerHTML = x.video ? `<video src="${x.url}#t=0.1" controls playsinline preload="metadata" class="fit"></video>${x.seconds > VIDEO_MAX_SEC ? `<span class="trim">Only the first ${VIDEO_MAX_SEC} seconds will be shared</span>` : ''}`
+    : `<img src="${x.url}" alt="Your photo" class="${x.fit ? 'fit' : ''}">`;
   $('#snapCap').value = x.cap;
   paintSnap();
 }
-function addShots(files, fit) {
-  const s = snap; if (!s || s.busy || !files.length) return;
-  const room = shotLimit() - s.shots.length, first = s.shots.length;
-  files.slice(0, Math.max(0, room)).forEach(file => s.shots.push({ file, url: URL.createObjectURL(file), cap: '', fit }));
-  const left = files.length - Math.max(0, room);
-  $('#snapErr').textContent = left > 0 ? `A story holds ${STORY_MAX} photos, so ${left} ${left === 1 ? 'was' : 'were'} left out.` : '';
+async function addShots(files, fit) {
+  const s = snap; if (!s || s.busy || s.adding || !files.length) return;
+  s.adding = true; $('#snapErr').textContent = '';
+  const first = s.shots.length, problems = [];
+  let left = 0;
+  for (const file of files) {
+    if (s.shots.length >= shotLimit()) { left++; continue; }
+    const shot = { file, cap: '', fit, video: isVideoFile(file), seconds: 0 };
+    if (shot.video) {
+      try {
+        if (file.size > VIDEO_PICK_MAX) throw new Error('That video file is too big (500 MB at most).');
+        const v = await openVideo(file); shot.seconds = isFinite(v.duration) ? v.duration : 0; dropVideo(v);
+      } catch (e) { problems.push(e.message); continue; }
+      if (snap !== s) return;
+    }
+    shot.url = URL.createObjectURL(file); s.shots.push(shot);
+  }
+  s.adding = false;
+  if (left) problems.push(`${s.kind === 'story' ? 'A story holds ' + STORY_MAX : 'A post is one item'}, so ${left} ${left === 1 ? 'was' : 'were'} left out.`);
+  $('#snapErr').textContent = problems.join(' ');
   if (s.shots.length > first) showShot(first);
 }
 function removeShot(i) {
@@ -5865,20 +5969,111 @@ async function makePreview(bmp) {
   if (!PV_RE.test(data) || data.length > PV_MAX_CHARS) throw new Error('That photo couldn’t be made small enough.');
   return data;
 }
-async function uploadShot(kind, file, caption) {
+/* ---- video: re-recorded on this device at 720p, which makes it small and drops hidden data such as GPS ---- */
+function openVideo(file) {
+  return new Promise((resolve, reject) => {
+    const v = document.createElement('video');
+    v.preload = 'auto'; v.playsInline = true;
+    const fail = () => { clearTimeout(t); dropVideo(v); reject(new Error('This device can’t read that video. Try an MP4.')); };
+    const t = setTimeout(fail, 20000);
+    v.onloadedmetadata = () => { if (!v.videoWidth) return fail(); clearTimeout(t); v.onerror = null; resolve(v); };
+    v.onerror = fail;
+    v.src = URL.createObjectURL(file);
+  });
+}
+function dropVideo(v) { try { v.pause(); URL.revokeObjectURL(v.src); v.removeAttribute('src'); v.load(); } catch (_) {} }
+const videoMime = () => !window.MediaRecorder ? '' : ['video/mp4;codecs=avc1.42E01F,mp4a.40.2', 'video/mp4;codecs=avc1,mp4a', 'video/webm;codecs=vp8,opus', 'video/webm', 'video/mp4']
+  .find(t => MediaRecorder.isTypeSupported(t)) || '';
+function frameCanvas(v) {
+  const k = Math.min(1, VIDEO_SIDE / Math.max(v.videoWidth, v.videoHeight)), even = n => Math.max(2, Math.round(n * k / 2) * 2);
+  const cv = document.createElement('canvas'); cv.width = even(v.videoWidth); cv.height = even(v.videoHeight);
+  return cv;
+}
+/* for browsers that can't re-record: share the file as it is, only if small and the person agrees */
+async function originalVideo(v, file) {
+  if (file.size > VIDEO_SEND_MAX || v.duration > VIDEO_MAX_SEC + 1) throw new Error('This browser can’t shrink videos. Use one under 25 MB and 60 seconds, or try Chrome.');
+  if (!confirm('This browser can’t shrink videos. Share the original file? It may include where it was filmed.')) throw new Error('Video not shared.');
+  await new Promise(res => { const t = setTimeout(res, 5000); v.onseeked = () => { clearTimeout(t); res(); }; v.currentTime = Math.min(0.5, (v.duration || 1) / 4); });
+  const poster = frameCanvas(v); poster.getContext('2d').drawImage(v, 0, 0, poster.width, poster.height);
+  return { blob: file, poster, seconds: isFinite(v.duration) ? v.duration : 0 };
+}
+async function prepareVideo(file, audio, onPct, cancelled) {
+  const v = await openVideo(file);
+  let stream, rec, timer, onHide, source, silent = false;
+  try {
+    const cv = frameCanvas(v), cx = cv.getContext('2d'), poster = frameCanvas(v), mime = videoMime();
+    if (!mime || !cv.captureStream) return await originalVideo(v, file);
+    stream = cv.captureStream(30);
+    // the sound goes into the recording, not out of the speakers
+    if (audio && audio.state === 'running') {
+      source = audio.createMediaElementSource(v);
+      const out = audio.createMediaStreamDestination(); source.connect(out);
+      out.stream.getAudioTracks().forEach(t => stream.addTrack(t));
+    } else { silent = true; v.muted = true; }
+    try { await v.play(); } catch (_) { silent = true; v.muted = true; await v.play(); }
+    const chunks = [];
+    rec = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: VIDEO_BPS, audioBitsPerSecond: AUDIO_BPS });
+    rec.ondataavailable = e => { if (e.data.size) chunks.push(e.data); };
+    const stopped = new Promise(res => rec.onstop = res);
+    const length = Math.min(VIDEO_MAX_SEC, isFinite(v.duration) && v.duration ? v.duration : VIDEO_MAX_SEC);
+    cx.drawImage(v, 0, 0, cv.width, cv.height);
+    rec.start(1000);
+    let posterDone = false, last = -1, stuck = 0;
+    await new Promise((resolve, reject) => {
+      onHide = () => {                                       // browsers freeze hidden tabs, so wait rather than record a frozen picture
+        if (document.hidden) { v.pause(); if (rec.state === 'recording') rec.pause(); }
+        else { v.play().catch(() => {}); if (rec.state === 'paused') rec.resume(); }
+      };
+      document.addEventListener('visibilitychange', onHide);
+      timer = setInterval(() => {
+        if (cancelled()) return reject(new Error('cancelled'));
+        cx.drawImage(v, 0, 0, cv.width, cv.height);
+        if (!posterDone) { poster.getContext('2d').drawImage(cv, 0, 0); posterDone = v.currentTime >= Math.min(0.5, length / 4); }
+        onPct(Math.min(99, Math.round(v.currentTime / length * 100)));
+        if (v.ended || v.currentTime >= VIDEO_MAX_SEC) return resolve();
+        stuck = !document.hidden && v.currentTime === last ? stuck + 1 : 0; last = v.currentTime;
+        if (stuck > 450) reject(new Error('The video stopped part-way. Try again, and keep this tab open.'));
+      }, 33);
+    });
+    const seconds = Math.min(VIDEO_MAX_SEC, v.currentTime);
+    rec.stop(); await stopped;
+    const blob = new Blob(chunks, { type: mime.split(';')[0] });
+    if (!blob.size) return await originalVideo(v, file);
+    if (blob.size > VIDEO_SEND_MAX) throw new Error('That video is still too big after shrinking. Try a shorter one.');
+    return { blob, poster, seconds, silent };
+  } finally {
+    clearInterval(timer);
+    if (onHide) document.removeEventListener('visibilitychange', onHide);
+    if (rec && rec.state !== 'inactive') try { rec.stop(); } catch (_) {}
+    stream?.getTracks().forEach(t => t.stop());
+    try { source?.disconnect(); } catch (_) {}
+    dropVideo(v);
+  }
+}
+async function uploadShot(kind, shot, caption, audio, say, cancelled) {
   const id = crypto.randomUUID(), path = postPath(id);
   try {
-    let bmp;
-    try { bmp = await createImageBitmap(file); } catch (_) { throw new Error('That image couldn’t be read. Try a JPG or PNG.'); }
-    const sharp = await drawScaled(bmp, HD_SIDE, 'image/jpeg', HD_QUALITY);
-    const preview = await makePreview(bmp);
-    bmp.close && bmp.close();
-    await saveMine(path, sharp);
-    const { error } = await sb.from('posts').insert({ id, author_id: me.id, kind, caption, local_day: dayStr() });
+    let sharp, preview, extra = {}, silent = false;
+    if (shot.video) {
+      const made = await prepareVideo(shot.file, audio, p => say(`Shrinking video ${p}%`), cancelled);
+      sharp = made.blob; silent = made.silent; preview = await makePreview(made.poster);
+      extra = { media: 'video', seconds: Math.round(made.seconds) };
+    } else {
+      let bmp;
+      try { bmp = await createImageBitmap(shot.file); } catch (_) { throw new Error('That image couldn’t be read. Try a JPG or PNG.'); }
+      sharp = await drawScaled(bmp, HD_SIDE, 'image/jpeg', HD_QUALITY);
+      preview = await makePreview(bmp);
+      bmp.close && bmp.close();
+    }
+    if (cancelled()) throw new Error('cancelled');
+    const saved = await saveMine(path, sharp);
+    if (!saved && shot.video && !confirm('This browser couldn’t save the video, so friends can only watch it until you close or refresh this tab. Share anyway?')) throw new Error('Video not shared.');
+    const { error } = await sb.from('posts').insert({ id, author_id: me.id, kind, caption, local_day: dayStr(), ...extra });
     if (error) throw error;
     const { error: e2 } = await sb.from('post_previews').insert({ post_id: id, data: preview });
     if (e2) { await sb.from('posts').delete().eq('id', id); throw e2; }
     PVDB.put(id, preview);
+    return { silent };
   } catch (e) { await forgetLocal(id); throw e; }
 }
 async function sharePhoto() {
@@ -5890,15 +6085,30 @@ async function sharePhoto() {
   }
   s.busy = true;
   const btn = $('#snapShare'), kind = s.kind, total = s.shots.length;
-  let done = 0, failed = null;
+  // sound has to be switched on straight from the tap, before any waiting
+  let audio = null;
+  if (s.shots.some(x => x.video)) {
+    try { audio = new AudioContext(); await Promise.race([audio.resume(), new Promise(r => setTimeout(r, 1500))]); } catch (_) {}
+    $('#snapStage').querySelector('video')?.pause();
+    $('#snapErr').textContent = '';
+    $('#snapCount').textContent = 'Shrinking takes about as long as the video. Keep this tab open.';
+    navigator.storage?.persist?.().catch(() => {});        // ask the browser not to clear saved videos
+  }
+  let done = 0, failed = null, lostSound = false;
   btn.disabled = true; $('#snapErr').textContent = '';
   while (snap === s && s.shots.length) {                 // one at a time, so they play in the order chosen
     const x = s.shots[0];
-    btn.textContent = total > 1 ? `Sharing ${done + 1} of ${total}…` : 'Sharing…';
-    try { await uploadShot(kind, x.file, x.cap.trim()); } catch (e) { failed = e; break; }
+    const label = total > 1 ? `Sharing ${done + 1} of ${total}…` : 'Sharing…';
+    btn.textContent = label;
+    try {
+      const r = await uploadShot(kind, x, x.cap.trim(), audio, t => { if (snap === s) btn.textContent = t + (total > 1 ? ` (${done + 1} of ${total})` : ''); }, () => snap !== s);
+      lostSound = lostSound || r.silent;
+    } catch (e) { failed = e; break; }
     done++; URL.revokeObjectURL(x.url); s.shots.shift();
   }
   s.busy = false;
+  audio?.close().catch(() => {});
+  if (lostSound) alert('This browser wouldn’t let the sound be recorded, so the video was shared without sound.');
   if (done && kind === 'story') { myDays.add(dayStr()); closeNote('daily'); paintDailyBar(); }
   if (snap === s) {
     btn.disabled = false;
@@ -5973,7 +6183,7 @@ async function startFeed() {
     if (!document.hidden && !feedMissing && !window.__lockShown && Date.now() - lastDot > 10 * 60000) { lastDot = Date.now(); loadStories().then(() => { if (feedOpen() && !viewer) paintStoryRow(); }).catch(() => {}); }
   }, 30000);
 }
-function closeFeedScreens() { closeStory(); closeSnap(); closePop(); $('#feedView').classList.add('hidden'); }
+function closeFeedScreens() { pauseFeedVideos(); closeStory(); closeSnap(); closePop(); $('#feedView').classList.add('hidden'); }
 function stopFeed() {
   feedSession++; clearInterval(feedTimer); feedTimer = null;
   closeFeedScreens(); closeNote('daily');
