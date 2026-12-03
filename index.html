@@ -36,8 +36,8 @@ input:focus,textarea:focus,select:focus{border-color:var(--accent)}
 .ok{color:#16a34a}
 
 /* app layout */
-#app{height:100%;display:grid;grid-template-columns:340px 1fr}
-#side{background:var(--panel);border-right:1px solid var(--line);display:flex;flex-direction:column;min-height:0}
+#app{height:100%;display:grid;grid-template-columns:340px minmax(0,1fr)}
+#side{background:var(--panel);border-right:1px solid var(--line);display:flex;flex-direction:column;min-height:0;min-width:0}
 .me-bar{display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid var(--line)}
 .me-bar .who{flex:1;min-width:0}
 .me-bar .who b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -51,7 +51,7 @@ input:focus,textarea:focus,select:focus{border-color:var(--accent)}
 .row:hover,.row.on{background:var(--bg)}
 .row .t{flex:1;min-width:0}
 .row .t b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.row .t span{color:var(--muted);font-size:13px}
+.row .t > span{display:block;color:var(--muted);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .row.unread .t b{color:var(--accent)}
 .dot{width:10px;height:10px;border-radius:50%;background:var(--accent)}
 .av{width:40px;height:40px;border-radius:50%;background:var(--accent);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:600;flex:none}
@@ -63,7 +63,7 @@ input:focus,textarea:focus,select:focus{border-color:var(--accent)}
 #chatHead{display:flex;align-items:center;gap:10px;padding:10px 14px;background:var(--panel);border-bottom:1px solid var(--line)}
 #chatHead .t{flex:1;min-width:0}
 #chatHead .t b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#chatHead .t span{color:var(--muted);font-size:13px}
+#chatHead .t span{display:block;color:var(--muted);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #back{display:none}
 #msgs{flex:1;overflow-y:auto;padding:16px 14px;display:flex;flex-direction:column;gap:6px;min-height:0}
 .msg{max-width:min(75%,560px);padding:8px 12px;border-radius:14px;background:var(--other);align-self:flex-start;word-wrap:break-word;overflow-wrap:anywhere}
@@ -185,8 +185,6 @@ input:focus,textarea:focus,select:focus{border-color:var(--accent)}
 #mkLayer .lbl2{font-size:12px;color:var(--muted);margin-top:8px}
 #mkLayer input[type=range]{width:100%}
 
-#permHint{padding:9px 14px;font-size:13px;background:var(--accent);color:var(--accent-text);cursor:pointer;line-height:1.35}
-#permHint.warn{background:rgba(220,38,38,.14);color:var(--danger)}
 #soundHint{padding:7px 14px;font-size:12px;background:var(--bg);color:var(--muted);border-bottom:1px solid var(--line);cursor:pointer}
 /* admin + bans */
 input[type=number]{width:100%;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:9px 12px;outline:none}
@@ -262,10 +260,11 @@ input[type=number]:focus{border-color:var(--accent)}
 #modal h3{margin:0 0 12px}
 .chk{display:flex;align-items:center;gap:10px;padding:6px 0}
 .chk input{width:auto}
-.actions{display:flex;gap:8px;justify-content:flex-end;margin-top:16px}
+.actions{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:16px}
+.actions .btn{white-space:nowrap}
 
 @media (max-width:760px){
-  #app{grid-template-columns:1fr}
+  #app{grid-template-columns:minmax(0,1fr)}
   #main{display:none}
   #app.show-chat #side{display:none}
   #app.show-chat #main{display:flex}
@@ -303,11 +302,49 @@ input[type=number]:focus{border-color:var(--accent)}
 .tdots i{width:6px;height:6px;border-radius:50%;background:var(--muted);animation:tdot 1.2s infinite ease-in-out}
 .tdots i:nth-child(2){animation-delay:.15s}.tdots i:nth-child(3){animation-delay:.3s}
 @keyframes tdot{0%,60%,100%{opacity:.25;transform:translateY(0)}30%{opacity:1;transform:translateY(-3px)}}
-.row .t span.typing,#chSub.typing{color:var(--accent);font-style:italic}
+.row .t > span.typing,#chSub.typing{color:var(--accent);font-style:italic}
 .favbtn{background:none;border:0;font-size:19px;line-height:1;cursor:pointer;color:var(--muted);padding:4px 6px;border-radius:8px;flex:none;opacity:.55}
 .favbtn:hover{opacity:1;background:var(--bg)}
 .favbtn.on{color:#f5b301;opacity:1}
 .sect{padding:9px 14px 5px;font-size:12px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);background:var(--panel);border-bottom:1px solid var(--line)}
+
+/* ---- tidy menus (top bar, banners, chat header, settings) ---- */
+.me-bar{gap:10px}
+.me-bar .who{cursor:pointer}
+.me-bar .who span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.me-btns{display:flex;align-items:center;gap:6px;flex:none}
+.ibtn,.me-btns .btn,#chatHead .btn.small,#chatHead .favbtn{box-sizing:border-box;height:36px;min-width:36px;padding:0 10px;display:inline-flex;align-items:center;justify-content:center;line-height:1;font-size:16px;border-radius:10px;flex:none}
+.me-btns .btn{padding:0;width:36px;font-size:16px}
+#chatHead{gap:8px}
+#chatHead .btn.small{font-size:14px}
+#chatHead .favbtn{font-size:20px;padding:0;width:36px;opacity:1;border:1px solid transparent}
+#chatHead .favbtn:not(.on){color:var(--muted)}
+#back{font-size:16px;padding:0;width:36px}
+#permHint,#soundHint{display:flex;align-items:center;gap:10px;box-sizing:border-box;padding:9px 14px;font-size:13px;line-height:1.35;border-bottom:1px solid var(--line)}
+#permHint{background:var(--accent);color:var(--accent-text);cursor:pointer}
+#permHint.warn{background:rgba(220,38,38,.12);color:var(--danger)}
+#permHint .hx-t{flex:1;min-width:0}
+#permHint .hx{background:transparent;border:0;color:inherit;opacity:.75;font-size:15px;line-height:1;padding:4px 6px;cursor:pointer;border-radius:6px;flex:none}
+#permHint .hx:hover{opacity:1;background:rgba(255,255,255,.18)}
+#soundHint{background:var(--bg);color:var(--muted)}
+#setView .mvHead{position:sticky;top:0;z-index:2}
+#setView .mvHead .btn{height:36px}
+.setrow .tx b{font-size:15px}
+#setBody{padding:16px 14px 24px}
+#setFoot{flex:none;display:flex;align-items:center;gap:12px;padding:12px max(14px,calc((100% - 640px)/2 + 14px)) calc(12px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line);background:var(--panel)}
+#setFoot .who{flex:1;min-width:0;line-height:1.3}
+#setFoot .who b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#setFoot .who span{display:block;color:var(--muted);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#setFoot .btn{height:38px}
+@media (max-width:420px){
+  .me-bar{padding:10px 12px;gap:8px}
+  .me-btns{gap:4px}
+  .me-btns .btn{width:34px;height:34px}
+  #chatHead{padding:8px 10px;gap:6px}
+  #chatHead .btn.small,#chatHead .favbtn{height:34px;min-width:34px}
+  #chatHead .favbtn{width:34px}
+  #chatHead .btn.small{padding:0 8px}
+}
 </style>
 </head>
 <body>
@@ -353,10 +390,11 @@ input[type=number]:focus{border-color:var(--accent)}
     <div class="me-bar">
       <div class="av" id="meAv"></div>
       <div class="who"><b id="meName"></b><span id="meUser"></span></div>
-      <button class="btn ghost small hidden" id="adminBtn" title="Admin: bans">🛡️</button>
-      <button class="btn ghost small" id="soundBtn" title="Notifications on/off">🔔</button>
-      <button class="btn ghost small" id="setBtn" title="Notification settings">⚙️</button>
-      <button class="btn ghost small" id="logout">Log out</button>
+      <div class="me-btns">
+        <button class="btn ghost small hidden" id="adminBtn" title="Admin: bans">🛡️</button>
+        <button class="btn ghost small" id="soundBtn" title="Notifications on/off">🔔</button>
+        <button class="btn ghost small" id="setBtn" title="Settings">⚙️</button>
+      </div>
     </div>
     <div id="permHint" class="hidden"></div>
     <div id="soundHint" class="hidden">🔔 Click anywhere on this page once to enable notification sounds</div>
@@ -443,6 +481,7 @@ input[type=number]:focus{border-color:var(--accent)}
 <div id="setView" class="hidden">
   <div class="mvHead"><button class="btn ghost small" id="setBack">← Back</button><b>⚙️ Settings</b></div>
   <div id="setBody"></div>
+  <div id="setFoot"><div class="who"><b id="setWho"></b><span id="setUser"></span></div><button class="btn danger" id="logout">Log out</button></div>
 </div>
 
 <div id="modalWrap" class="hidden"><div id="modal"></div></div>
@@ -2079,10 +2118,14 @@ async function askNotifPermission() {
 function paintPermHint() {
   const h = $('#permHint'); if (!h) return;
   const perm = notifPerm(), wants = notifSet.textDesktop || notifSet.callDesktop;
-  if (!wants || perm === 'granted' || perm === 'unsupported') { h.classList.add('hidden'); return; }
-  h.classList.remove('hidden');
-  if (perm === 'default') { h.className = ''; h.textContent = '🔔 Tap here to turn on pop-up alerts for calls and texts — your browser will ask once.'; h.onclick = () => askNotifPermission(); }
-  else { h.className = 'warn'; h.textContent = perm === 'insecure' ? '⚠️ Pop-ups need the https:// web address of the site. Tap for details.' : '⚠️ Pop-ups are blocked in this browser. Tap to see how to fix it.'; h.onclick = openSettings; }
+  let dismissed = false; try { dismissed = sessionStorage.getItem('cb-hint-x') === '1'; } catch {}
+  if (!wants || perm === 'granted' || perm === 'unsupported' || (dismissed && perm === 'default')) { h.classList.add('hidden'); return; }
+  const text = perm === 'default' ? '🔔 Turn on pop-up alerts for calls and texts' : perm === 'insecure' ? '⚠️ Pop-ups need the https:// address of the site — tap for details' : '⚠️ Pop-ups are blocked in this browser — tap to see how to fix it';
+  h.className = perm === 'default' ? '' : 'warn';
+  h.innerHTML = '<span class="hx-t"></span>' + (perm === 'default' ? '<button class="hx" title="Not now">✕</button>' : '');
+  h.firstChild.textContent = text;
+  h.onclick = perm === 'default' ? () => askNotifPermission() : openSettings;
+  const x = h.querySelector('.hx'); if (x) x.onclick = e => { e.stopPropagation(); try { sessionStorage.setItem('cb-hint-x', '1'); } catch {} h.classList.add('hidden'); };
 }
 
 /* ---------- incoming texts ---------- */
@@ -2130,9 +2173,14 @@ function callAlertEnd() { ringName = ''; paintTitle(); closeNote('call'); }
    SETTINGS PAGE
    ================================================================ */
 const sv = () => $('#setView');
-function openSettings() { renderSettings(); sv().classList.remove('hidden'); }
+function openSettings() {
+  renderSettings();
+  $('#setWho').textContent = $('#meName').textContent; $('#setUser').textContent = $('#meUser').textContent;
+  sv().classList.remove('hidden');
+}
 function closeSettings() { sv().classList.add('hidden'); }
 $('#setBtn').onclick = openSettings;
+$('.me-bar .who').onclick = () => $('#meAv').click();      // name opens the same profile editor as the avatar
 $('#setBack').onclick = closeSettings;
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !sv().classList.contains('hidden')) closeSettings(); });
 
@@ -2148,7 +2196,7 @@ function row(id, title, sub, checked) {
   return `<label class="setrow"><div class="tx"><b>${title}</b>${sub ? `<small>${sub}</small>` : ''}</div><input type="checkbox" data-k="${id}" ${checked ? 'checked' : ''}></label>`;
 }
 function radio(val, title, sub) {
-  return `<label class="setrow"><input type="radio" name="callMode" value="${val}" ${notifSet.callMode === val ? 'checked' : ''}><div class="tx"><b>${title}</b><small>${sub}</small></div></label>`;
+  return `<label class="setrow"><div class="tx"><b>${title}</b><small>${sub}</small></div><input type="radio" name="callMode" value="${val}" ${notifSet.callMode === val ? 'checked' : ''}></label>`;
 }
 
 function renderSettings() {
