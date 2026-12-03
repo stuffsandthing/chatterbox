@@ -582,6 +582,9 @@ html[data-theme=light]{--bg:#f4f5f7;--panel:#fff;--text:#1c1e21;--muted:#6b7280;
 .usp{display:flex;align-items:center;gap:8px;min-width:0;overflow-wrap:anywhere}
 .uschart{display:flex;align-items:flex-end;gap:4px;height:90px;margin-top:10px;border-bottom:1px solid var(--line)}
 .uschart i{flex:1;background:var(--accent);border-radius:3px 3px 0 0}
+.row.person{flex-wrap:wrap;row-gap:6px}
+.row.person .t b{white-space:normal;overflow-wrap:anywhere}
+.row.person .pbtns{display:flex;flex-wrap:wrap;gap:6px;width:100%;padding-left:51px;box-sizing:border-box}
 </style>
 </head>
 <body>
@@ -1116,13 +1119,13 @@ async function renderPeople() {
   }
   people.forEach(p => profiles[p.id] = p);
   el.innerHTML = heading + people.map(p => `
-    <div class="row" style="cursor:default">
+    <div class="row person" style="cursor:default">
       <div class="av" data-uid="${p.id}" style="${avStyle(p.avatar_url)}">${avInner(p.avatar_url, p.display_name)}</div>
       <div class="t"><b>${esc(p.display_name)}</b><span>@${esc(p.username)}</span></div>
       <button class="favbtn ${favs.has('u:' + p.id) ? 'on' : ''}" data-fav="u:${p.id}" title="${favs.has('u:' + p.id) ? 'Remove from favourites' : 'Add to favourites'}">${favs.has('u:' + p.id) ? '★' : '☆'}</button>
-      <button class="btn small" data-chat="${p.id}" ${blockedIds.has(p.id) ? 'disabled' : ''}>Chat</button>
+      <div class="pbtns"><button class="btn small" data-chat="${p.id}" ${blockedIds.has(p.id) ? 'disabled' : ''}>Chat</button>
       <button class="btn ghost small" data-toggle="${p.id}">${contactIds.has(p.id) ? 'Remove' : 'Add'}</button>
-      <button class="btn ghost small" data-block="${p.id}">${blockedIds.has(p.id) ? 'Unblock' : 'Block'}</button>
+      <button class="btn ghost small" data-block="${p.id}">${blockedIds.has(p.id) ? 'Unblock' : 'Block'}</button></div>
     </div>`).join('');
   el.querySelectorAll('[data-fav]').forEach(b => b.onclick = () => toggleFav(b.dataset.fav));
   el.querySelectorAll('[data-chat]').forEach(b => b.onclick = () => startDM(b.dataset.chat));
