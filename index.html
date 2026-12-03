@@ -529,6 +529,13 @@ html[data-theme=light]{--bg:#f4f5f7;--panel:#fff;--text:#1c1e21;--muted:#6b7280;
 .seg2{display:flex;gap:6px;margin-bottom:10px}
 .seg2 button{flex:1;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:7px}
 .seg2 button.on{background:var(--accent);border-color:var(--accent);color:#fff}
+#snapTray{display:flex;gap:8px;margin-top:10px;padding:4px 2px;overflow-x:auto;justify-content:safe center}
+.shot{position:relative;width:58px;height:72px;flex:none}
+.shot .pick{width:100%;height:100%;padding:0;border:2px solid var(--line);border-radius:10px;overflow:hidden;background:#000}
+.shot.on .pick{border-color:var(--accent)}
+#snapTray .shot img{width:100%;height:100%;object-fit:cover;display:block}
+.shot .rm{position:absolute;top:-4px;right:-4px;width:20px;height:20px;padding:0;border-radius:50%;border:0;background:rgba(0,0,0,.75);color:#fff;font-size:11px}
+.shot.add{border:2px dashed var(--line);border-radius:10px;background:none;font-size:22px;color:var(--muted)}
 #shutter{width:66px;height:66px;border-radius:50%;background:#fff;border:5px solid var(--accent)}
 /* story viewer */
 #storyView{position:fixed;inset:0;z-index:19;background:#000;color:#fff;display:flex;flex-direction:column;align-items:center}
@@ -729,6 +736,8 @@ html[data-theme=light]{--bg:#f4f5f7;--panel:#fff;--text:#1c1e21;--muted:#6b7280;
   <div class="fscroll"><div class="fcol">
     <div class="seg2"><button id="kindStory">⏱ Story (24 hours)</button><button id="kindPost">▦ Post (stays up)</button></div>
     <div class="stage" id="snapStage"></div>
+    <div id="snapTray" class="hidden"></div>
+    <div class="fnote" id="snapCount"></div>
     <div class="row2" id="snapCamBtns"></div>
     <div id="snapShareBox" class="hidden">
       <textarea id="snapCap" rows="2" maxlength="500" placeholder="Add a caption (optional)" style="margin-top:12px;resize:vertical"></textarea>
@@ -5278,7 +5287,7 @@ const OUTRO_B64 = 'SUQzBAAAAAAHdFRQRTEAAAANAAADVHJhcCBOYXRpb24AVElUMgAAACYAAANUa
      * The sharp copy is never uploaded. It stays on the poster's device and travels
        straight between browsers, like chat photos.
    ================================================================ */
-const STORY_MS = 5000;
+const STORY_MS = 5000, STORY_MAX = 5;               // STORY_MAX is also enforced in posts-setup.sql
 const PV_SIDE = 480, PV_BYTES = 18 * 1024, PV_MAX_CHARS = 48000;
 const HD_SIDE = 1080, HD_QUALITY = 0.82;
 const PV_RE = /^data:image\/(webp|jpeg);base64,[A-Za-z0-9+/=]+$/;
@@ -5307,6 +5316,7 @@ function feedError(error) {
   if (!error) return '';
   if (/PGRST20[05]|42P01/.test(error.code || '') || /schema cache|does not exist/i.test(error.message || '')) return 'The feed isn’t set up yet. Run posts-setup.sql in Supabase (SQL Editor), then tap ↻.';
   if (/banned/i.test(error.message || '')) return 'You can’t do that while banned.';
+  if (/story full/i.test(error.message || '')) return 'Your story already has ' + STORY_MAX + ' photos. Delete one, or wait for one to expire.';
   if (/daily limit/i.test(error.message || '')) return 'You’ve hit today’s posting limit. Try again tomorrow.';
   if (/row-level security/i.test(error.message || '')) return 'You’re not allowed to do that.';
   return error.message || 'Something went wrong.';
@@ -5465,7 +5475,7 @@ function paintDaily() {
   c.classList.remove('hidden');
   c.innerHTML = `<b>${done ? '✅ Today’s photo is done' : '🤳 Post today’s photo of you'}</b>
     <p>${n ? '🔥 ' + n + ' day streak' + (done ? '. See you tomorrow.' : '. Post today to keep it going.') : 'Post a story every day to start a streak.'}</p>
-    <button class="btn ${done ? 'ghost' : ''}" id="dailyGo">${done ? 'Add another' : '📷 Take photo'}</button>
+    <button class="btn ${done ? 'ghost' : ''}" id="dailyGo">${done ? 'Add more' : '📷 Take photo'}</button> <small style="color:var(--muted)">${myLiveStories()}/${STORY_MAX} in your story</small>
     <div class="remind"><label style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="remOn" ${r.on ? 'checked' : ''}> Remind me daily at</label><input type="time" id="remAt" value="${esc(r.at)}">
     ${r.on && notifPerm() === 'default' ? '<button class="btn ghost small" id="remPerm">Allow pop-ups</button>' : ''}
     <small style="color:var(--muted);flex-basis:100%">Reminders work while Chatterbox is open in a tab, even in the background.</small></div>`;
@@ -5710,76 +5720,128 @@ document.addEventListener('keydown', e => {
 
 /* ---------- camera + sharing ---------- */
 let snap = null;
+const myLiveStories = () => stories.filter(s => s.author_id === me.id && liveStory(s)).length;
+/* how many photos this share may hold */
+const shotLimit = () => snap.kind === 'post' ? 1 : Math.max(0, STORY_MAX - snap.used);
 function openSnap(kind) {
   if (banGuardFeed()) return;
   if (feedMissing) return alert('The feed isn’t set up yet. Run posts-setup.sql in Supabase first.');
   closeStory(); closeSnap();
-  snap = { kind, facing: 'user', stream: null, file: null, url: null, busy: false };
+  const s = snap = { kind, facing: 'user', stream: null, shots: [], sel: 0, camera: true, camRun: 0, used: myLiveStories(), busy: false };
   $('#snapView').classList.remove('hidden');
-  $('#snapCap').value = ''; $('#snapErr').textContent = '';
+  $('#snapErr').textContent = '';
   const n = contacts.length;
-  $('#snapWho').innerHTML = n ? `Visible to the <b>${n}</b> ${n === 1 ? 'person' : 'people'} in your contacts. Location data is removed from the photo.`
+  $('#snapWho').innerHTML = n ? `Visible to the <b>${n}</b> ${n === 1 ? 'person' : 'people'} in your contacts. Location data is removed from photos.`
     : 'You have no contacts yet, so only you will see this. Add friends in the <b>People</b> tab.';
-  paintKind();
   startCam();
+  // check how full your story really is (you may have posted from another device)
+  sb.from('posts').select('id').eq('author_id', me.id).eq('kind', 'story').gt('expires_at', new Date().toISOString()).then(({ data, error }) => {
+    if (error || snap !== s || s.busy) return;
+    const wasFull = s.kind === 'story' && shotLimit() === 0;
+    s.used = data.length;
+    const full = s.kind === 'story' && shotLimit() === 0;
+    if (s.camera && full !== wasFull) startCam(); else paintSnap();
+  });
 }
-function paintKind() {
-  $('#kindStory').classList.toggle('on', snap.kind === 'story');
-  $('#kindPost').classList.toggle('on', snap.kind === 'post');
-  $('#snapTitle').textContent = snap.kind === 'story' ? 'Add to your story' : 'New post';
+function paintSnap() {
+  const s = snap; if (!s) return;
+  const n = s.shots.length, story = s.kind === 'story';
+  $('#kindStory').classList.toggle('on', story);
+  $('#kindPost').classList.toggle('on', !story);
+  $('#snapTitle').textContent = story ? 'Add to your story' : 'New post';
+  $('#snapCount').textContent = story ? `Your story: ${Math.min(STORY_MAX, s.used + n)} of ${STORY_MAX} photos` : 'A post is one photo.';
+  const tray = $('#snapTray');
+  tray.classList.toggle('hidden', !story || !n);
+  tray.innerHTML = s.shots.map((x, i) => `<div class="shot ${!s.camera && i === s.sel ? 'on' : ''}"><button class="pick" data-pick="${i}" aria-label="Photo ${i + 1}"><img src="${x.url}" alt=""></button><button class="rm" data-rm="${i}" aria-label="Remove photo ${i + 1}">✕</button></div>`).join('')
+    + (n < shotLimit() && !s.camera ? '<button class="shot add" data-more aria-label="Add another photo">＋</button>' : '');
+  tray.querySelectorAll('[data-pick]').forEach(b => b.onclick = () => showShot(+b.dataset.pick));
+  tray.querySelectorAll('[data-rm]').forEach(b => b.onclick = () => removeShot(+b.dataset.rm));
+  const more = tray.querySelector('[data-more]'); if (more) more.onclick = startCam;
+  $('#snapShareBox').classList.toggle('hidden', s.camera || !n);
+  $('#snapCamBtns').classList.toggle('hidden', !s.camera);
+  if (!s.busy) $('#snapShare').textContent = n > 1 ? `Share ${n} photos` : 'Share';
+  $('#snapFile').multiple = story;
 }
-$('#kindStory').onclick = () => { if (snap) { snap.kind = 'story'; paintKind(); } };
-$('#kindPost').onclick = () => { if (snap) { snap.kind = 'post'; paintKind(); } };
-function stopCam() { snap?.stream?.getTracks().forEach(t => t.stop()); if (snap) snap.stream = null; }
-function camButtons(live) {
-  const el = $('#snapCamBtns'); el.classList.remove('hidden');
-  el.innerHTML = (live ? '<button class="btn ghost" id="camFlip">🔄 Flip</button><button id="shutter" title="Take photo" aria-label="Take photo"></button>' : '<button class="btn ghost" id="camRetry">📷 Use camera</button>')
-    + '<button class="btn ghost" id="camFile">🖼️ Choose photo</button>';
-  $('#camFile').onclick = () => $('#snapFile').click();
-  if (live) { $('#camFlip').onclick = () => { snap.facing = snap.facing === 'user' ? 'environment' : 'user'; startCam(); }; $('#shutter').onclick = takeShot; }
-  else $('#camRetry').onclick = startCam;
+function setKind(kind) {
+  const s = snap; if (!s || s.busy || s.kind === kind) return;
+  if (kind === 'post' && s.shots.length > 1) { $('#snapErr').textContent = 'A post is one photo. Remove the others first.'; return; }
+  s.kind = kind; $('#snapErr').textContent = '';
+  if (s.camera) startCam(); else paintSnap();
+}
+$('#kindStory').onclick = () => setKind('story');
+$('#kindPost').onclick = () => setKind('post');
+function stopCam() { if (!snap) return; snap.camRun++; snap.stream?.getTracks().forEach(t => t.stop()); snap.stream = null; }
+function camButtons(live, full) {
+  const n = snap.shots.length;
+  $('#snapCamBtns').innerHTML = (full ? '' : live ? '<button class="btn ghost" id="camFlip">🔄 Flip</button><button id="shutter" title="Take photo" aria-label="Take photo"></button>' : '<button class="btn ghost" id="camRetry">📷 Use camera</button>')
+    + (full ? '' : `<button class="btn ghost" id="camFile">🖼️ Choose photo${snap.kind === 'story' ? 's' : ''}</button>`)
+    + (n ? `<button class="btn" id="camDone">✓ Done (${n})</button>` : '');
+  const on = (id, fn) => { const el = $(id); if (el) el.onclick = fn; };
+  on('#camFile', () => $('#snapFile').click());
+  on('#camFlip', () => { snap.facing = snap.facing === 'user' ? 'environment' : 'user'; startCam(); });
+  on('#shutter', takeShot);
+  on('#camRetry', startCam);
+  on('#camDone', () => showShot(snap.sel));
 }
 async function startCam() {
-  const s = snap; if (!s) return;
-  stopCam(); setShot(null);
-  $('#snapStage').innerHTML = '<span>Starting camera…</span>';
-  camButtons(false);
-  if (call) { $('#snapStage').innerHTML = '<span>The camera is busy during a call.<br>Choose a photo instead.</span>'; return; }
+  const s = snap; if (!s || s.busy) return;
+  stopCam(); s.camera = true;
+  const run = s.camRun, full = s.shots.length >= shotLimit();
+  const say = html => { $('#snapStage').innerHTML = `<span>${html}</span>`; };
+  camButtons(false, full); paintSnap();
+  if (full) return say(`Your story is full (${STORY_MAX} of ${STORY_MAX}).<br>Delete a photo from it, or post instead.`);
+  if (call) return say('The camera is busy during a call.<br>Choose a photo instead.');
+  say('Starting camera…');
   try {
     const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: s.facing, width: { ideal: 1440 }, height: { ideal: 1080 } }, audio: false });
-    if (snap !== s || s.file) return stream.getTracks().forEach(t => t.stop());
-    stopCam(); s.stream = stream;
+    if (snap !== s || s.camRun !== run) return stream.getTracks().forEach(t => t.stop());
+    s.stream = stream;
     $('#snapStage').innerHTML = `<video autoplay playsinline muted class="${s.facing === 'user' ? 'mirror' : ''}"></video>`;
     $('#snapStage video').srcObject = stream;
     camButtons(true);
   } catch (_) {
-    if (snap === s && !s.file) $('#snapStage').innerHTML = '<span>No camera available.<br>Choose a photo instead.</span>';
+    if (snap === s && s.camRun === run) say('No camera available.<br>Choose a photo instead.');
   }
 }
-function setShot(file, fit) {
-  if (!snap) return;
-  if (snap.url) URL.revokeObjectURL(snap.url);
-  snap.file = file; snap.url = file ? URL.createObjectURL(file) : null;
-  $('#snapShareBox').classList.toggle('hidden', !file);
-  if (!file) return;
-  stopCam();
-  $('#snapStage').innerHTML = `<img src="${snap.url}" alt="Your photo" class="${fit ? 'fit' : ''}">`;
-  $('#snapCamBtns').classList.add('hidden');
+/* look at one of the chosen photos and edit its caption */
+function showShot(i) {
+  const s = snap; if (!s || s.busy || !s.shots.length) return;
+  stopCam(); s.camera = false; s.sel = Math.max(0, Math.min(i, s.shots.length - 1));
+  const x = s.shots[s.sel];
+  $('#snapStage').innerHTML = `<img src="${x.url}" alt="Your photo" class="${x.fit ? 'fit' : ''}">`;
+  $('#snapCap').value = x.cap;
+  paintSnap();
+}
+function addShots(files, fit) {
+  const s = snap; if (!s || s.busy || !files.length) return;
+  const room = shotLimit() - s.shots.length, first = s.shots.length;
+  files.slice(0, Math.max(0, room)).forEach(file => s.shots.push({ file, url: URL.createObjectURL(file), cap: '', fit }));
+  const left = files.length - Math.max(0, room);
+  $('#snapErr').textContent = left > 0 ? `A story holds ${STORY_MAX} photos, so ${left} ${left === 1 ? 'was' : 'were'} left out.` : '';
+  if (s.shots.length > first) showShot(first);
+}
+function removeShot(i) {
+  const s = snap; if (!s || s.busy || !s.shots[i]) return;
+  URL.revokeObjectURL(s.shots[i].url); s.shots.splice(i, 1); $('#snapErr').textContent = '';
+  if (i < s.sel) s.sel--;
+  if (s.camera || !s.shots.length) startCam(); else showShot(s.sel);
 }
 function takeShot() {
-  const v = $('#snapStage video'); if (!v || !v.videoWidth) return;
+  const s = snap, v = $('#snapStage video'); if (!s || !v || !v.videoWidth || s.shooting) return;
+  s.shooting = true;
   // crop to the 4:5 shape on screen
   let w = v.videoWidth, h = v.videoHeight;
   if (w / h > 0.8) w = Math.round(h * 0.8); else h = Math.round(w / 0.8);
   const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
   const cx = cv.getContext('2d');
-  if (snap.facing === 'user') { cx.translate(w, 0); cx.scale(-1, 1); }
+  if (s.facing === 'user') { cx.translate(w, 0); cx.scale(-1, 1); }
   cx.drawImage(v, (v.videoWidth - w) / 2, (v.videoHeight - h) / 2, w, h, 0, 0, w, h);
-  cv.toBlob(b => { if (b) setShot(new File([b], 'photo.jpg', { type: 'image/jpeg' })); }, 'image/jpeg', 0.92);
+  cv.toBlob(b => { s.shooting = false; if (b && snap === s) addShots([new File([b], 'photo.jpg', { type: 'image/jpeg' })], false); }, 'image/jpeg', 0.92);
 }
-$('#snapFile').onchange = e => { const f = e.target.files[0]; e.target.value = ''; if (f) setShot(f, true); };
-$('#snapRetake').onclick = startCam;
-function closeSnap() { if (!snap) return; stopCam(); if (snap.url) URL.revokeObjectURL(snap.url); snap = null; $('#snapView').classList.add('hidden'); $('#snapStage').innerHTML = ''; }
+$('#snapFile').onchange = e => { const files = [...e.target.files]; e.target.value = ''; addShots(files, true); };
+$('#snapCap').oninput = e => { const x = snap?.shots[snap.sel]; if (x) x.cap = e.target.value; };
+$('#snapRetake').onclick = () => { const s = snap; if (!s || s.busy) return; removeShot(s.sel); if (snap === s && !s.camera) startCam(); };
+function closeSnap() { if (!snap) return; stopCam(); snap.shots.forEach(x => URL.revokeObjectURL(x.url)); snap = null; $('#snapView').classList.add('hidden'); $('#snapStage').innerHTML = ''; $('#snapTray').innerHTML = ''; $('#snapShare').disabled = false; }
 $('#snapClose').onclick = closeSnap;
 
 /* shrink a photo. re-drawing it also strips hidden data such as GPS location */
@@ -5803,32 +5865,52 @@ async function makePreview(bmp) {
   if (!PV_RE.test(data) || data.length > PV_MAX_CHARS) throw new Error('That photo couldn’t be made small enough.');
   return data;
 }
-async function sharePhoto() {
-  const s = snap; if (!s || !s.file || s.busy || banGuardFeed()) return;
-  let caption = $('#snapCap').value.trim();
-  if (caption) { caption = cleanOrBlock(caption); if (caption === null) return; }
-  s.busy = true; const btn = $('#snapShare'); btn.disabled = true; btn.textContent = 'Sharing…'; $('#snapErr').textContent = '';
+async function uploadShot(kind, file, caption) {
   const id = crypto.randomUUID(), path = postPath(id);
   try {
     let bmp;
-    try { bmp = await createImageBitmap(s.file); } catch (_) { throw new Error('That image couldn’t be read. Try a JPG or PNG.'); }
+    try { bmp = await createImageBitmap(file); } catch (_) { throw new Error('That image couldn’t be read. Try a JPG or PNG.'); }
     const sharp = await drawScaled(bmp, HD_SIDE, 'image/jpeg', HD_QUALITY);
     const preview = await makePreview(bmp);
     bmp.close && bmp.close();
     await saveMine(path, sharp);
-    const { error } = await sb.from('posts').insert({ id, author_id: me.id, kind: s.kind, caption: caption || '', local_day: dayStr() });
+    const { error } = await sb.from('posts').insert({ id, author_id: me.id, kind, caption, local_day: dayStr() });
     if (error) throw error;
     const { error: e2 } = await sb.from('post_previews').insert({ post_id: id, data: preview });
     if (e2) { await sb.from('posts').delete().eq('id', id); throw e2; }
     PVDB.put(id, preview);
-    if (s.kind === 'story') { myDays.add(dayStr()); closeNote('daily'); }
-    if (snap === s) closeSnap();
-    paintDailyBar();
-    openFeed(); await refreshFeed();
-  } catch (e) {
-    await forgetLocal(id);
-    if (snap === s) $('#snapErr').textContent = feedError(e);
-  } finally { s.busy = false; btn.disabled = false; btn.textContent = 'Share'; }
+  } catch (e) { await forgetLocal(id); throw e; }
+}
+async function sharePhoto() {
+  const s = snap; if (!s || !s.shots.length || s.busy || banGuardFeed()) return;
+  // check every caption before anything is sent
+  for (let i = 0; i < s.shots.length; i++) {
+    const text = s.shots[i].cap.trim();
+    if (text && cleanOrBlock(text) === null) return showShot(i);
+  }
+  s.busy = true;
+  const btn = $('#snapShare'), kind = s.kind, total = s.shots.length;
+  let done = 0, failed = null;
+  btn.disabled = true; $('#snapErr').textContent = '';
+  while (snap === s && s.shots.length) {                 // one at a time, so they play in the order chosen
+    const x = s.shots[0];
+    btn.textContent = total > 1 ? `Sharing ${done + 1} of ${total}…` : 'Sharing…';
+    try { await uploadShot(kind, x.file, x.cap.trim()); } catch (e) { failed = e; break; }
+    done++; URL.revokeObjectURL(x.url); s.shots.shift();
+  }
+  s.busy = false;
+  if (done && kind === 'story') { myDays.add(dayStr()); closeNote('daily'); paintDailyBar(); }
+  if (snap === s) {
+    btn.disabled = false;
+    if (failed) {
+      s.used += kind === 'story' ? done : 0; showShot(0);
+      $('#snapErr').textContent = (done ? `${done} of ${total} shared. ` : '') + feedError(failed);
+      if (done) refreshFeed();
+      return;
+    }
+    closeSnap(); openFeed();
+  }
+  if (done) await refreshFeed();
 }
 $('#snapShare').onclick = sharePhoto;
 
