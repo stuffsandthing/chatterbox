@@ -481,6 +481,9 @@ html[data-theme=light]{--bg:#f4f5f7;--panel:#fff;--text:#1c1e21;--muted:#6b7280;
 #dailyBar{display:flex;align-items:center;gap:8px;padding:9px 14px;font-size:13px;background:linear-gradient(90deg,#7c3aed,#db2777);color:#fff;cursor:pointer}
 #dailyBar span{flex:1;min-width:0}
 #dailyBar button{background:none;border:0;color:#fff;font-size:15px;padding:2px 6px}
+#copyNote{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));max-width:440px;margin:0 auto;z-index:2000;display:flex;gap:8px;align-items:flex-start;padding:11px 14px;border-radius:12px;font-size:13px;background:var(--panel);color:var(--text);border:1px solid var(--muted);box-shadow:0 6px 24px rgba(0,0,0,.35)}
+#copyNote span{flex:1;min-width:0}
+#copyNote button{background:none;border:0;color:inherit;font-size:15px;padding:0 4px;cursor:pointer}
 #feedView,#snapView{position:fixed;inset:0;z-index:18;background:var(--bg);display:flex;flex-direction:column}
 #snapView{z-index:19}
 .fhead{display:flex;align-items:center;gap:10px;padding:10px 14px;background:var(--panel);border-bottom:1px solid var(--line)}
@@ -570,6 +573,8 @@ html[data-theme=light]{--bg:#f4f5f7;--panel:#fff;--text:#1c1e21;--muted:#6b7280;
 /* story text boxes + hide-from picker */
 #snapTextRow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
 #snapTextRow input{flex:1 1 100%}
+#snapTextRow input,#snapPos,#hideFind{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:9px 11px}
+#hideFind{width:100%;box-sizing:border-box}
 #snapTextRow button.on{outline:3px solid var(--accent)}
 .tw{background:#fff;color:#000;border:1px solid #000}.tb{background:#000;color:#fff;border:1px solid #fff}
 .stext{position:absolute;left:50%;transform:translate(-50%,-50%);max-width:88%;width:max-content;padding:6px 12px;border-radius:8px;font:600 18px/1.35 sans-serif;text-align:center;white-space:pre-wrap;overflow-wrap:anywhere;z-index:2;pointer-events:none}
@@ -577,6 +582,35 @@ html[data-theme=light]{--bg:#f4f5f7;--panel:#fff;--text:#1c1e21;--muted:#6b7280;
 #hideList{max-height:45vh;overflow-y:auto;margin:8px 0}
 #hideList label{display:flex;gap:10px;align-items:center;padding:8px 2px}
 #hideList input{width:auto}
+/* text, stickers, filters */
+#snapView .stage .edframe{position:relative;flex:none;width:100%;height:100%}
+#snapView .stage .edframe video,#snapView .stage .edframe img{display:block;width:100%;height:100%;object-fit:contain}
+#snapView .stage .edcv{position:absolute;inset:0;width:100%;height:100%;cursor:move;-webkit-user-select:none;user-select:none}
+#snapView .stage .edplay{position:absolute;right:10px;bottom:10px;width:44px;height:44px;border-radius:50%;border:0;background:rgba(0,0,0,.65);color:#fff;font-size:17px}
+#snapView .stage .fxcv{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;cursor:pointer;-webkit-user-select:none;user-select:none}
+#snapView .stage .trim{z-index:2;pointer-events:none}
+#fxBar .fxscroll{display:flex;align-items:center;gap:7px;overflow-x:auto;padding:10px 2px 2px}
+.fxchip{flex:none;width:68px;min-height:62px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;background:var(--panel);color:var(--text);border:2px solid var(--line);border-radius:14px;padding:5px 3px}
+.fxchip span{font-size:22px;line-height:1.1}
+.fxchip small{font-size:10px;line-height:1.15;text-align:center}
+.fxchip.on{border-color:var(--accent);background:var(--bg)}
+#snapView .row2{align-items:center}
+#recBtn{width:58px;height:58px;border-radius:50%;border:4px solid #fff;background:#ef4444;box-shadow:0 0 0 1px var(--line)}
+#recBtn.on{border-radius:16px;animation:recpulse 1s infinite alternate}
+@keyframes recpulse{to{opacity:.55}}
+#recTime{font-variant-numeric:tabular-nums}
+.edrow{display:flex;gap:8px;justify-content:center;align-items:center;flex-wrap:wrap;margin-top:9px}
+.edrow label{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted);flex:1;min-width:130px}
+.edrow label input{flex:1;min-width:0}
+.edrow .btn.on{background:var(--accent);border-color:var(--accent);color:#fff}
+#edPanel{position:absolute;inset:0;z-index:3;background:rgba(0,0,0,.72);display:flex;align-items:flex-start;justify-content:center;padding:60px 14px 14px;overflow-y:auto}
+#edPanel .edbox{width:100%;max-width:420px;background:var(--panel);color:var(--text);border-radius:16px;padding:14px}
+#edPanel textarea{width:100%;box-sizing:border-box;resize:none;font-size:18px;text-align:center}
+.sw{width:30px;height:30px;border-radius:50%;border:2px solid var(--line);padding:0}
+.sw.on{outline:3px solid var(--accent);outline-offset:2px}
+.stickers{display:grid;grid-template-columns:repeat(auto-fill,minmax(48px,1fr));gap:4px;max-height:50vh;overflow-y:auto}
+.stickers button{background:none;border:0;font-size:30px;padding:5px;border-radius:10px}
+.stickers button:hover{background:var(--bg)}
 /* admin: data usage */
 .usset{display:flex;gap:14px;flex-wrap:wrap;margin-bottom:12px;font-size:13px;color:var(--muted)}
 .usset label{display:flex;align-items:center;gap:6px}
@@ -764,6 +798,8 @@ html[data-theme=light]{--bg:#f4f5f7;--panel:#fff;--text:#1c1e21;--muted:#6b7280;
   <div class="fscroll"><div class="fcol">
     <div class="seg2"><button id="kindStory">⏱ Story (24 hours)</button><button id="kindPost">▦ Post (stays up)</button></div>
     <div class="stage" id="snapStage"></div>
+    <div id="fxBar" class="hidden"></div>
+    <div id="edBar" class="hidden"></div>
     <div id="snapTray" class="hidden"></div>
     <div class="fnote" id="snapCount"></div>
     <div class="row2" id="snapCamBtns"></div>
@@ -781,6 +817,7 @@ html[data-theme=light]{--bg:#f4f5f7;--panel:#fff;--text:#1c1e21;--muted:#6b7280;
     <div class="fnote" id="snapWho"></div>
     <input type="file" id="snapFile" accept="image/*,video/*" class="hidden">
   </div></div>
+  <div id="edPanel" class="hidden"></div>
 </div>
 
 <div id="storyView" class="hidden">
@@ -5328,7 +5365,14 @@ const HD_SIDE = 1080, HD_QUALITY = 0.82;
 const PV_RE = /^data:image\/(webp|jpeg);base64,[A-Za-z0-9+/=]+$/;
 const POST_PREFIX = P2P_PREFIX + 'post/';
 const VIDEO_MAX_SEC = 60, VIDEO_SIDE = 1280, VIDEO_BPS = 2000000, AUDIO_BPS = 96000;
-const VIDEO_PICK_MAX = 500 * 1048576, VIDEO_SEND_MAX = 25 * 1048576, VIDEO_KEEP = 12;     // KEEP = friends' videos saved on this device
+const VIDEO_PICK_MAX = 500 * 1048576, VIDEO_SEND_MAX = 25 * 1048576, VIDEO_KEEP = 25;     // KEEP = friends' videos saved on this device
+/* stories (24 hours) and post videos (14 days) also get a copy in Supabase, so they can be watched while you're offline,
+   or when a school network won't let two devices connect. Videos are kept small: every watch costs egress */
+const STORY_BUCKET = 'story-media';
+const CLOUD_MAX = VIDEO_SEND_MAX, STORY_PHOTO_BYTES = 180 * 1024;                   // the size limit and the days are also set in offline-videos-setup.sql
+const COPY_DAYS = 14;                                                               // how long a post video's copy stays
+const SMALL_VIDEO = { side: 960, vbps: 900000, abps: 64000 };
+const hasCopy = p => p.kind === 'story' || p.media === 'video';
 const isVideoFile = f => /^video\//.test(f.type) || /\.(mp4|mov|m4v|webm)$/i.test(f.name || '');
 const mmss = s => Math.floor(s / 60) + ':' + String(Math.round(s) % 60).padStart(2, '0');
 const POST_COLS = 'id,author_id,kind,is_public,overlay,media,seconds,caption,local_day,created_at,expires_at,profiles:author_id(id,username,display_name,avatar_url),post_likes(user_id),post_comments(count)';
@@ -5426,9 +5470,40 @@ function getPreview(id) {
   return p;
 }
 /** the sharp copy: from this device, or straight from another person's browser (never from Supabase) */
+const storyGets = new Map();
+function getCopy(post) {
+  if (storyGets.has(post.id)) return storyGets.get(post.id);
+  const path = postPath(post.id);
+  const direct = async () => {
+    if (!feedCandidates(post.author_id).length) return null;
+    const url = await cachedFileUrl(path, post.author_id);
+    if (url) meter('direct', (await localFile(path))?.size || 0);
+    return url;
+  };
+  const p = (async () => {
+    // free first, but only from someone in your contacts, and only if it gets going within a few seconds
+    if (contacts.some(c => c.id === post.author_id) && online.has(post.author_id)) {
+      const going = () => Object.values(p2pFetchers).some(f => f.cur && f.cur.path === path && f.cur.size);
+      const url = await Promise.race([direct(), new Promise(res => setTimeout(() => { if (!going()) res(null); }, 4000))]);
+      if (url) return url;
+    }
+    const { data } = await sb.storage.from(STORY_BUCKET).download(post.author_id + '/' + post.id);
+    if (data && data.size) {
+      meter('server', data.size);
+      if (await FDB.put('got', path, data)) FDB.trim('got', CACHE_MAX); else memFiles.set(path, data);   // never download the same thing twice
+      const url = URL.createObjectURL(data);
+      fileUrlMem.set(path, Promise.resolve(url));
+      return url;
+    }
+    return direct();                       // no saved copy: only the poster's side can send it
+  })().catch(() => null).finally(() => storyGets.delete(post.id));
+  storyGets.set(post.id, p);
+  return p;
+}
 async function getSharp(post) {
   const path = postPath(post.id);
   const had = await localFile(path);
+  if (!had && hasCopy(post)) return getCopy(post);
   if (!had && !feedCandidates(post.author_id).length) return null;
   const url = await cachedFileUrl(path, post.author_id);
   if (url && !had) { const b = await localFile(path); meter('direct', b?.size || 0); }
@@ -5573,7 +5648,7 @@ async function getVideo(post, onPct) {
     return url;
   } finally { clearInterval(poll); }
 }
-const offlineText = post => (post.profiles?.display_name || 'The poster') + ' needs to be online to play this video.';
+const offlineText = post => post.author_id === me.id ? 'This video isn’t saved on this device.' : 'Couldn’t get this video yet. Ask ' + (post.profiles?.display_name || 'the poster') + ' to open the newest Chatterbox, then try again.';
 const pauseFeedVideos = () => document.querySelectorAll('#postList video').forEach(v => v.pause());
 async function fillVideo(box, post) {
   const pv = await getPreview(post.id);
@@ -5759,8 +5834,10 @@ async function forgetLocal(id) {
 }
 async function deletePost(id) {
   if (!confirm('Delete this? It will be removed for everyone.')) return false;
+  const gone = findPost(id);
   const { data, error } = await sb.from('posts').delete().eq('id', id).select('id');
   if (error || !data?.length) { alert(error ? feedError(error) : 'Could not delete that.'); return false; }
+  if (gone && hasCopy(gone)) await dropStoryCopy(gone.author_id + '/' + id);
   await forgetLocal(id);
   posts = posts.filter(p => p.id !== id); stories = stories.filter(p => p.id !== id);
   saveFeed();
@@ -5929,12 +6006,14 @@ function paintSnap() {
   $('#kindPost').classList.toggle('on', !story);
   $('#snapTitle').textContent = story ? 'Add to your story' : 'New post';
   $('#snapWho').innerHTML = (!story ? '🌐 <b>Anyone on Chatterbox</b> can see this post, including people you don’t know.'
-    : '🌐 <b>Everyone on Chatterbox</b> can see your story, including people you don’t know. You can hide it from people when you tap Share.') + ' Location data is removed from photos and videos.';
+    : '🌐 <b>Everyone on Chatterbox</b> can see your story, including people you don’t know. You can hide it from people when you tap Share.') + ' Location data is removed from photos and videos.' + (story ? ' A copy is kept in Supabase for 24 hours so people can watch while you’re offline' + (s.shots.some(x => x.video) ? ' (videos use a lot more data than photos).' : '.') : s.shots.some(x => x.video) ? ' A copy of the video is kept in Supabase for ' + COPY_DAYS + ' days so people can watch while you’re offline.' : '');
   $('#snapCount').textContent = story ? `Your story: ${Math.min(STORY_MAX, s.used + n)} of ${STORY_MAX}` : 'A post is one photo or video.';
   const tray = $('#snapTray');
   tray.classList.toggle('hidden', !story || !n);
   tray.innerHTML = s.shots.map((x, i) => `<div class="shot ${!s.camera && i === s.sel ? 'on' : ''}"><button class="pick" data-pick="${i}" aria-label="Item ${i + 1}">${x.video ? `<video src="${x.url}#t=0.1" muted playsinline preload="metadata"></video><i>▶</i>` : `<img src="${x.url}" alt="">`}</button><button class="rm" data-rm="${i}" aria-label="Remove item ${i + 1}">✕</button></div>`).join('')
     + (n < shotLimit() && !s.camera ? '<button class="shot add" data-more aria-label="Add another">＋</button>' : '');
+  fxBarPaint();
+  if (s.camera) edClose();
   tray.querySelectorAll('[data-pick]').forEach(b => b.onclick = () => showShot(+b.dataset.pick));
   tray.querySelectorAll('[data-rm]').forEach(b => b.onclick = () => removeShot(+b.dataset.rm));
   const more = tray.querySelector('[data-more]'); if (more) more.onclick = startCam;
@@ -5968,23 +6047,28 @@ $('#snapText').oninput = e => setShotText('text', e.target.value);
 $('#snapPos').onchange = e => setShotText('y', +e.target.value);
 $('#snapTextRow').querySelectorAll('[data-style]').forEach(b => b.onclick = () => setShotText('style', b.dataset.style));
 function setKind(kind) {
-  const s = snap; if (!s || s.busy || s.kind === kind) return;
+  const s = snap; if (!s || s.busy || s.recording || s.kind === kind) return;
   if (kind === 'post' && s.shots.length > 1) { $('#snapErr').textContent = 'A post is one photo or video. Remove the others first.'; return; }
   s.kind = kind; $('#snapErr').textContent = '';
   if (s.camera) startCam(); else paintSnap();
 }
 $('#kindStory').onclick = () => setKind('story');
 $('#kindPost').onclick = () => setKind('post');
-function stopCam() { if (!snap) return; snap.camRun++; snap.stream?.getTracks().forEach(t => t.stop()); snap.stream = null; }
+function stopCam() { if (!snap) return; fxStop(); snap.camRun++; snap.stream?.getTracks().forEach(t => t.stop()); snap.stream = null; }
 function camButtons(live, full) {
   const n = snap.shots.length;
-  $('#snapCamBtns').innerHTML = (full ? '' : live ? '<button class="btn ghost" id="camFlip">🔄 Flip</button><button id="shutter" title="Take photo" aria-label="Take photo"></button>' : '<button class="btn ghost" id="camRetry">📷 Use camera</button>')
+  if (snap.recording) {
+    $('#snapCamBtns').innerHTML = '<button id="recBtn" class="on" aria-label="Stop recording"></button><span id="recTime">0:00</span>';
+    $('#recBtn').onclick = fxRecord; return;
+  }
+  $('#snapCamBtns').innerHTML = (full ? '' : live ? '<button class="btn ghost" id="camFlip">🔄 Flip</button><button id="shutter" title="Take photo" aria-label="Take photo"></button><button id="recBtn" title="Record video" aria-label="Record video"></button>' : '<button class="btn ghost" id="camRetry">📷 Use camera</button>')
     + (full ? '' : `<button class="btn ghost" id="camFile">🖼️ Photo or video</button>`)
     + (n ? `<button class="btn" id="camDone">✓ Done (${n})</button>` : '');
   const on = (id, fn) => { const el = $(id); if (el) el.onclick = fn; };
   on('#camFile', () => $('#snapFile').click());
   on('#camFlip', () => { snap.facing = snap.facing === 'user' ? 'environment' : 'user'; startCam(); });
   on('#shutter', takeShot);
+  on('#recBtn', fxRecord);
   on('#camRetry', startCam);
   on('#camDone', () => showShot(snap.sel));
 }
@@ -6004,20 +6088,23 @@ async function startCam() {
     $('#snapStage').innerHTML = `<video autoplay playsinline muted class="${s.facing === 'user' ? 'mirror' : ''}"></video>`;
     $('#snapStage video').srcObject = stream;
     camButtons(true);
+    fxStart(s, $('#snapStage video'));
+    paintSnap();
   } catch (_) {
     if (snap === s && s.camRun === run) say('No camera available.<br>Choose a photo or video instead.');
   }
 }
 /* look at one of the chosen photos and edit its caption */
 function showShot(i) {
-  const s = snap; if (!s || s.busy || !s.shots.length) return;
+  const s = snap; if (!s || s.busy || s.recording || !s.shots.length) return;
   stopCam(); s.camera = false; s.sel = Math.max(0, Math.min(i, s.shots.length - 1));
   const x = s.shots[s.sel];
-  $('#snapStage').innerHTML = x.video ? `<video src="${x.url}#t=0.1" controls playsinline preload="metadata" class="fit"></video>${x.seconds > VIDEO_MAX_SEC ? `<span class="trim">Only the first ${VIDEO_MAX_SEC} seconds will be shared</span>` : ''}`
+  $('#snapStage').innerHTML = x.video ? `<video src="${x.url}#t=0.1" playsinline preload="metadata" class="fit"></video>${x.seconds > VIDEO_MAX_SEC ? `<span class="trim">Only the first ${VIDEO_MAX_SEC} seconds will be shared</span>` : ''}`
     : `<img src="${x.url}" alt="Your photo" class="${x.fit ? 'fit' : ''}">`;
   $('#snapCap').value = x.cap;
   $('#snapText').value = x.text || '';
   paintSnap();
+  edMount(x);
 }
 async function addShots(files, fit) {
   const s = snap; if (!s || s.busy || s.adding || !files.length) return;
@@ -6026,7 +6113,7 @@ async function addShots(files, fit) {
   let left = 0;
   for (const file of files) {
     if (s.shots.length >= shotLimit()) { left++; continue; }
-    const shot = { file, cap: '', fit, video: isVideoFile(file), seconds: 0 };
+    const shot = { file, cap: '', fit, video: isVideoFile(file), seconds: 0, layers: [] };
     if (shot.video) {
       try {
         if (file.size > VIDEO_PICK_MAX) throw new Error('That video file is too big (500 MB at most).');
@@ -6042,27 +6129,21 @@ async function addShots(files, fit) {
   if (s.shots.length > first) showShot(first);
 }
 function removeShot(i) {
-  const s = snap; if (!s || s.busy || !s.shots[i]) return;
+  const s = snap; if (!s || s.busy || s.recording || !s.shots[i]) return;
   URL.revokeObjectURL(s.shots[i].url); s.shots.splice(i, 1); $('#snapErr').textContent = '';
   if (i < s.sel) s.sel--;
   if (s.camera || !s.shots.length) startCam(); else showShot(s.sel);
 }
 function takeShot() {
-  const s = snap, v = $('#snapStage video'); if (!s || !v || !v.videoWidth || s.shooting) return;
+  const s = snap; if (!s || s.shooting || s.recording) return;
+  const cv = fxPhoto(); if (!cv) return;
   s.shooting = true;
-  // crop to the 4:5 shape on screen
-  let w = v.videoWidth, h = v.videoHeight;
-  if (w / h > 0.8) w = Math.round(h * 0.8); else h = Math.round(w / 0.8);
-  const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
-  const cx = cv.getContext('2d');
-  if (s.facing === 'user') { cx.translate(w, 0); cx.scale(-1, 1); }
-  cx.drawImage(v, (v.videoWidth - w) / 2, (v.videoHeight - h) / 2, w, h, 0, 0, w, h);
   cv.toBlob(b => { s.shooting = false; if (b && snap === s) addShots([new File([b], 'photo.jpg', { type: 'image/jpeg' })], false); }, 'image/jpeg', 0.92);
 }
 $('#snapFile').onchange = e => { const files = [...e.target.files]; e.target.value = ''; addShots(files, true); };
 $('#snapCap').oninput = e => { const x = snap?.shots[snap.sel]; if (x) x.cap = e.target.value; };
 $('#snapRetake').onclick = () => { const s = snap; if (!s || s.busy) return; removeShot(s.sel); if (snap === s && !s.camera) startCam(); };
-function closeSnap() { if (!snap) return; stopCam(); snap.shots.forEach(x => URL.revokeObjectURL(x.url)); snap = null; $('#snapView').classList.add('hidden'); $('#snapStage').innerHTML = ''; $('#snapTray').innerHTML = ''; $('#snapShare').disabled = false; }
+function closeSnap() { if (!snap) return; stopCam(); edClose(); $('#fxBar').classList.add('hidden'); snap.shots.forEach(x => URL.revokeObjectURL(x.url)); snap = null; $('#snapView').classList.add('hidden'); $('#snapStage').innerHTML = ''; $('#snapTray').innerHTML = ''; $('#snapShare').disabled = false; }
 $('#snapClose').onclick = closeSnap;
 
 /* shrink a photo. re-drawing it also strips hidden data such as GPS location */
@@ -6101,8 +6182,8 @@ function openVideo(file) {
 function dropVideo(v) { try { v.pause(); URL.revokeObjectURL(v.src); v.removeAttribute('src'); v.load(); } catch (_) {} }
 const videoMime = () => !window.MediaRecorder ? '' : ['video/mp4;codecs=avc1.42E01F,mp4a.40.2', 'video/mp4;codecs=avc1,mp4a', 'video/webm;codecs=vp8,opus', 'video/webm', 'video/mp4']
   .find(t => MediaRecorder.isTypeSupported(t)) || '';
-function frameCanvas(v) {
-  const k = Math.min(1, VIDEO_SIDE / Math.max(v.videoWidth, v.videoHeight)), even = n => Math.max(2, Math.round(n * k / 2) * 2);
+function frameCanvas(v, side = VIDEO_SIDE) {
+  const k = Math.min(1, side / Math.max(v.videoWidth, v.videoHeight)), even = n => Math.max(2, Math.round(n * k / 2) * 2);
   const cv = document.createElement('canvas'); cv.width = even(v.videoWidth); cv.height = even(v.videoHeight);
   return cv;
 }
@@ -6114,12 +6195,14 @@ async function originalVideo(v, file) {
   const poster = frameCanvas(v); poster.getContext('2d').drawImage(v, 0, 0, poster.width, poster.height);
   return { blob: file, poster, seconds: isFinite(v.duration) ? v.duration : 0 };
 }
-async function prepareVideo(file, audio, onPct, cancelled) {
+async function prepareVideo(file, audio, onPct, cancelled, layers = [], hint = 0, size = SMALL_VIDEO) {
   const v = await openVideo(file);
   let stream, rec, timer, onHide, source, silent = false;
   try {
-    const cv = frameCanvas(v), cx = cv.getContext('2d'), poster = frameCanvas(v), mime = videoMime();
-    if (!mime || !cv.captureStream) return await originalVideo(v, file);
+    const cv = frameCanvas(v, size.side), cx = cv.getContext('2d'), poster = frameCanvas(v, size.side), mime = videoMime();
+    const plain = () => { if (layers.length) throw new Error('This browser can’t put text on videos. Delete the text, or try Chrome.'); return originalVideo(v, file); };
+    if (!mime || !cv.captureStream) return await plain();
+    const frame = () => { cx.drawImage(v, 0, 0, cv.width, cv.height); edBake(cx, cv.width, cv.height, layers); };
     stream = cv.captureStream(30);
     // the sound goes into the recording, not out of the speakers
     if (audio && audio.state === 'running') {
@@ -6129,11 +6212,11 @@ async function prepareVideo(file, audio, onPct, cancelled) {
     } else { silent = true; v.muted = true; }
     try { await v.play(); } catch (_) { silent = true; v.muted = true; await v.play(); }
     const chunks = [];
-    rec = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: VIDEO_BPS, audioBitsPerSecond: AUDIO_BPS });
+    rec = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: size.vbps, audioBitsPerSecond: size.abps });
     rec.ondataavailable = e => { if (e.data.size) chunks.push(e.data); };
     const stopped = new Promise(res => rec.onstop = res);
-    const length = Math.min(VIDEO_MAX_SEC, isFinite(v.duration) && v.duration ? v.duration : VIDEO_MAX_SEC);
-    cx.drawImage(v, 0, 0, cv.width, cv.height);
+    const length = Math.min(VIDEO_MAX_SEC, isFinite(v.duration) && v.duration ? v.duration : hint || VIDEO_MAX_SEC);
+    frame();
     rec.start(1000);
     let posterDone = false, last = -1, stuck = 0;
     await new Promise((resolve, reject) => {
@@ -6144,7 +6227,7 @@ async function prepareVideo(file, audio, onPct, cancelled) {
       document.addEventListener('visibilitychange', onHide);
       timer = setInterval(() => {
         if (cancelled()) return reject(new Error('cancelled'));
-        cx.drawImage(v, 0, 0, cv.width, cv.height);
+        frame();
         if (!posterDone) { poster.getContext('2d').drawImage(cv, 0, 0); posterDone = v.currentTime >= Math.min(0.5, length / 4); }
         onPct(Math.min(99, Math.round(v.currentTime / length * 100)));
         if (v.ended || v.currentTime >= VIDEO_MAX_SEC) return resolve();
@@ -6155,7 +6238,7 @@ async function prepareVideo(file, audio, onPct, cancelled) {
     const seconds = Math.min(VIDEO_MAX_SEC, v.currentTime);
     rec.stop(); await stopped;
     const blob = new Blob(chunks, { type: mime.split(';')[0] });
-    if (!blob.size) return await originalVideo(v, file);
+    if (!blob.size) return await plain();
     if (blob.size > VIDEO_SEND_MAX) throw new Error('That video is still too big after shrinking. Try a shorter one.');
     return { blob, poster, seconds, silent };
   } finally {
@@ -6167,24 +6250,67 @@ async function prepareVideo(file, audio, onPct, cancelled) {
     dropVideo(v);
   }
 }
+const readyToSend = (kind, x) => !!(x.video && x.ready?.poster && !x.layers?.length && x.file.size <= 12 * 1048576);
+async function storyPhoto(pic) {
+  let b;
+  for (const [side, q] of [[HD_SIDE, 0.74], [HD_SIDE, 0.62], [900, 0.6], [720, 0.58]]) { b = await drawScaled(pic, side, 'image/jpeg', q); if (b.size <= STORY_PHOTO_BYTES) break; }
+  return b;
+}
+const NEEDS_SQL = 'run offline-videos-setup.sql in Supabase';
+let copyReady = false;
+/* has the newest SQL been run? Without it a post video's copy couldn't be opened by anyone else */
+async function copiesReady() {
+  if (!copyReady) { const { data, error } = await sb.rpc('cb_copy_ready'); copyReady = !error && data === true; }
+  return copyReady;
+}
+/* returns '' if saved, otherwise why not */
+async function saveCopy(id, blob, kind) {
+  if (blob.size > CLOUD_MAX) return 'the file is too big';
+  try {
+    if (kind !== 'story' && !(await copiesReady())) return NEEDS_SQL;
+    const { error } = await sb.storage.from(STORY_BUCKET).upload(me.id + '/' + id, blob, { contentType: (blob.type || '').split(';')[0] || 'image/jpeg', cacheControl: '31536000' });
+    if (!error || /already exists|duplicate/i.test(error.message)) return '';
+    if (/bucket not found/i.test(error.message)) return NEEDS_SQL;
+    return /row-level security/i.test(error.message) ? 'today’s upload limit or the shared video space is full' : error.message;
+  } catch (e) { return e.message || 'the upload failed'; }
+}
+const dropStoryCopy = path => sb.storage.from(STORY_BUCKET).remove([path]).catch(() => {});
 async function uploadShot(kind, shot, caption, audio, say, cancelled, hidden) {
   const id = crypto.randomUUID(), path = postPath(id);
+  let copied = false;
   try {
-    let sharp, preview, extra = {}, silent = false;
-    if (shot.video) {
-      const made = await prepareVideo(shot.file, audio, p => say(`Shrinking video ${p}%`), cancelled);
+    let sharp, preview, extra = {}, silent = false, notSaved = '';
+    const layers = shot.layers || [];
+    if (readyToSend(kind, shot)) {                          // recorded here: already small
+      sharp = shot.file; preview = await makePreview(shot.ready.poster);
+      extra = { media: 'video', seconds: Math.max(1, Math.round(shot.seconds)) };
+    } else if (shot.video) {
+      const made = await prepareVideo(shot.file, audio, p => say(`${layers.length ? 'Adding your text' : 'Shrinking video'} ${p}%`), cancelled, layers, shot.seconds, SMALL_VIDEO);
       sharp = made.blob; silent = made.silent; preview = await makePreview(made.poster);
       extra = { media: 'video', seconds: Math.round(made.seconds) };
     } else {
       let bmp;
       try { bmp = await createImageBitmap(shot.file); } catch (_) { throw new Error('That image couldn’t be read. Try a JPG or PNG.'); }
-      sharp = await drawScaled(bmp, HD_SIDE, 'image/jpeg', HD_QUALITY);
-      preview = await makePreview(bmp);
+      let pic = bmp;
+      if (layers.length) {                                   // paint the words and stickers into the picture itself
+        const k = Math.min(1, HD_SIDE / Math.max(bmp.width, bmp.height));
+        pic = document.createElement('canvas'); pic.width = Math.round(bmp.width * k); pic.height = Math.round(bmp.height * k);
+        const cx = pic.getContext('2d'); cx.fillStyle = '#fff'; cx.fillRect(0, 0, pic.width, pic.height); cx.drawImage(bmp, 0, 0, pic.width, pic.height);
+        edBake(cx, pic.width, pic.height, layers);
+      }
+      sharp = kind === 'story' ? await storyPhoto(pic) : await drawScaled(pic, HD_SIDE, 'image/jpeg', HD_QUALITY);
+      preview = await makePreview(pic);
       bmp.close && bmp.close();
     }
     if (cancelled()) throw new Error('cancelled');
     const saved = await saveMine(path, sharp);
     if (!saved && shot.video && !confirm('This browser couldn’t save the video, so friends can only watch it until you close or refresh this tab. Share anyway?')) throw new Error('Video not shared.');
+    if (kind === 'story' || shot.video) {                   // the copy goes up first, so it is watchable the moment it appears
+      say('Uploading…');
+      notSaved = await saveCopy(id, sharp, kind); copied = !notSaved;
+      if (cancelled()) throw new Error('cancelled');
+      if (copied) LS.set('backed', [...LS.get('backed', []), id].slice(-200));
+    }
     // the hidden list is saved BEFORE the story, so it is never visible to those people
     if (hidden?.length) {
       const { error: eh } = await sb.from('post_hidden').insert(hidden.map(user_id => ({ post_id: id, author_id: me.id, user_id })));
@@ -6196,11 +6322,11 @@ async function uploadShot(kind, shot, caption, audio, say, cancelled, hidden) {
     const { error: e2 } = await sb.from('post_previews').insert({ post_id: id, data: preview });
     if (e2) { await sb.from('posts').delete().eq('id', id); throw e2; }
     PVDB.put(id, preview);
-    return { silent };
-  } catch (e) { await forgetLocal(id); throw e; }
+    return { silent, notSaved };
+  } catch (e) { if (copied) dropStoryCopy(me.id + '/' + id); await forgetLocal(id); throw e; }
 }
 async function sharePhoto() {
-  const s = snap; if (!s || !s.shots.length || s.busy || banGuardFeed()) return;
+  const s = snap; if (!s || !s.shots.length || s.busy || s.recording || banGuardFeed()) return;
   // check every caption before anything is sent
   for (let i = 0; i < s.shots.length; i++) {
     const text = s.shots[i].cap.trim();
@@ -6215,18 +6341,18 @@ async function sharePhoto() {
     s.busy = false;
     if (hidden === null || snap !== s) return;
   }
-  s.busy = true;
+  s.busy = true; edClosePanel(); if (ed) { ed.sel = -1; edPaint(); edBar(); }
   const btn = $('#snapShare'), kind = s.kind, total = s.shots.length;
   // sound has to be switched on straight from the tap, before any waiting
   let audio = null;
-  if (s.shots.some(x => x.video)) {
+  if (s.shots.some(x => x.video && !readyToSend(s.kind, x))) {
     try { audio = new AudioContext(); await Promise.race([audio.resume(), new Promise(r => setTimeout(r, 1500))]); } catch (_) {}
     $('#snapStage').querySelector('video')?.pause();
     $('#snapErr').textContent = '';
     $('#snapCount').textContent = 'Shrinking takes about as long as the video. Keep this tab open.';
     navigator.storage?.persist?.().catch(() => {});        // ask the browser not to clear saved videos
   }
-  let done = 0, failed = null, lostSound = false;
+  let done = 0, failed = null, lostSound = false, notSaved = '';
   btn.disabled = true; $('#snapErr').textContent = '';
   while (snap === s && s.shots.length) {                 // one at a time, so they play in the order chosen
     const x = s.shots[0];
@@ -6234,12 +6360,13 @@ async function sharePhoto() {
     btn.textContent = label;
     try {
       const r = await uploadShot(kind, x, x.cap.trim(), audio, t => { if (snap === s) btn.textContent = t + (total > 1 ? ` (${done + 1} of ${total})` : ''); }, () => snap !== s, hidden);
-      lostSound = lostSound || r.silent;
+      lostSound = lostSound || r.silent; notSaved = r.notSaved || notSaved;
     } catch (e) { failed = e; break; }
     done++; URL.revokeObjectURL(x.url); s.shots.shift();
   }
   s.busy = false;
   audio?.close().catch(() => {});
+  if (notSaved) alert('It was shared, but people can only watch it while you’re online, because a copy couldn’t be saved: ' + notSaved + '.');
   if (lostSound) alert('This browser wouldn’t let the sound be recorded, so the video was shared without sound.');
   if (done && kind === 'story') { myDays.add(dayStr()); closeNote('daily'); paintDailyBar(); }
   if (snap === s) {
@@ -6332,6 +6459,56 @@ async function sweepMyStories() {
   const { error } = await sb.from('post_previews').delete().in('post_id', ids);
   if (!error) for (const id of ids) await forgetLocal(id);
 }
+/* once a day: remove saved copies that are no longer needed (the admin's browser also clears other people's) */
+async function sweepStoryFiles() {
+  if (!me || Date.now() - LS.get('sweptfiles', 0) < 86400000) return;
+  LS.set('sweptfiles', Date.now());
+  const uid = me.id, store = () => sb.storage.from(STORY_BUCKET);
+  const { data } = await store().list(uid, { limit: 100 });
+  const files = (data || []).filter(f => Date.now() - new Date(f.created_at).getTime() > 3600000);    // not ones still being shared
+  if (files.length) {
+    const { data: rows, error } = await sb.from('posts').select('id,kind,expires_at').eq('author_id', uid).in('id', files.map(f => f.name));
+    if (!error) {
+      const by = new Map((rows || []).map(r => [r.id, r]));
+      const old = files.filter(f => { const p = by.get(f.name); return !p || (p.kind === 'story' ? !liveStory(p) : Date.now() - new Date(f.created_at).getTime() > COPY_DAYS * 86400000); }).map(f => uid + '/' + f.name);
+      if (old.length) await store().remove(old);
+    }
+  }
+  if (isAdmin) { const { data: more } = await sb.rpc('cb_expired_story_files'); if (more?.length) await store().remove(more.map(x => typeof x === 'string' ? x : x.cb_expired_story_files)); }
+}
+/* videos and live stories shared before they got copies: send them up from this device, so friends can watch them now */
+async function backfillCopies() {
+  const uid = me?.id; if (!uid || window.__lockShown) return;
+  const { data, error } = await sb.from('posts').select('id,kind,media,expires_at').eq('author_id', uid).order('created_at', { ascending: false }).limit(40);
+  if (error) return;
+  const done = new Set(LS.get('backed', []));
+  const want = (data || []).filter(p => hasCopy(p) && (p.kind !== 'story' || liveStory(p)) && !done.has(p.id)).slice(0, 10);
+  if (!want.length) return;
+  const { data: files } = await sb.storage.from(STORY_BUCKET).list(uid, { limit: 100 });
+  const there = new Set((files || []).map(f => f.name));
+  let saved = 0, why = '';
+  for (const p of want) {
+    if (!me || me.id !== uid) return;
+    if (there.has(p.id) && (p.kind === 'story' || await copiesReady())) { done.add(p.id); continue; }
+    const blob = await localFile(postPath(p.id));
+    if (!blob) continue;                                   // posted from another device, or the browser cleared it
+    const r = await saveCopy(p.id, blob, p.kind);
+    if (!r) { done.add(p.id); saved++; } else { why = r; if (r !== 'the file is too big' && !(r === NEEDS_SQL && p.kind !== 'story')) break; }
+  }
+  if (!me || me.id !== uid) return;
+  LS.set('backed', [...done].slice(-200));
+  if (why) copyNotice('⚠️ Friends can’t watch some of your videos yet. A copy couldn’t be saved: ' + why + '.');
+  else if (saved) copyNotice('✅ Saved ' + (saved === 1 ? '1 thing' : saved + ' things') + ' you shared earlier, so friends can watch while you’re offline.');
+}
+/* a small message at the bottom of the page (pop-up notifications aren't allowed on every device) */
+function copyNotice(text) {
+  $('#copyNote')?.remove();
+  const n = document.createElement('div'); n.id = 'copyNote'; n.setAttribute('role', 'status');
+  n.innerHTML = '<span></span><button aria-label="Close">✕</button>';
+  n.firstChild.textContent = text; n.lastChild.onclick = () => n.remove();
+  document.body.appendChild(n);
+  setTimeout(() => n.remove(), 15000);
+}
 let lastDot = 0;
 async function startFeed() {
   stopFeed();
@@ -6348,19 +6525,631 @@ async function startFeed() {
   } catch (e) { console.warn('[Chatterbox] feed unavailable. Run posts-setup.sql:', e.message); }
   if (ses !== feedSession) return;
   dailyCheck();
+  setTimeout(() => { if (ses === feedSession && !feedMissing) backfillCopies().catch(e => console.warn('[Chatterbox] copies:', e.message)); }, 3000);
   feedTimer = setInterval(() => {
     dailyCheck();
+    if (!feedMissing && !document.hidden) sweepStoryFiles().catch(() => {});
     if (!document.hidden && !feedMissing && !window.__lockShown && !isFresh(storiesAt) && Date.now() - lastDot > FRESH_MS) { lastDot = Date.now(); loadStories().then(() => { if (feedOpen() && !viewer) paintStoryRow(); }).catch(() => {}); }
   }, 30000);
 }
 function closeFeedScreens() { pauseFeedVideos(); closeStory(); closeSnap(); closePop(); $('#feedView').classList.add('hidden'); }
 function stopFeed() {
+  $('#copyNote')?.remove();
   feedSession++; clearInterval(feedTimer); feedTimer = null;
   closeFeedScreens(); closeNote('daily');
   stories = []; posts = []; myDays = new Set(); reported = new Set(); feedLoadedAt = 0; storiesAt = 0; feedMissing = false; moreposts = false;
   openComments.clear(); pvMem.clear(); mayServeMemo.clear();
   $('#storyRow').innerHTML = ''; $('#postList').innerHTML = ''; $('#dailyBar').classList.add('hidden'); $('#tabFeed .newdot')?.remove();
 }
+
+/* ---------- text + stickers on top of a photo or video ---------- */
+const ED_COLORS = ['#ffffff', '#111111', '#ef4444', '#f59e0b', '#fde047', '#22c55e', '#3b82f6', '#ec4899', '#8b5cf6'];
+const ED_STYLES = [['bar', 'Bar'], ['bold', 'Bold'], ['box', 'Box'], ['neon', 'Neon']];
+const ED_STICKERS = ['😂', '😍', '😎', '🥳', '😭', '🤯', '😴', '🤔', '❤️', '🔥', '✨', '⭐', '💯', '👍', '👀', '🙌', '🎉', '🎂', '⚽', '🏀', '🎮', '🎵', '🍕', '🍟', '🧋', '🍦', '🌈', '☀️', '🌙', '🌧️', '🌴', '🏙️', '🚌', '🐶', '🐱', '🐸', '👑', '💤', '❓', '❗'];
+const ED_FONT = 'system-ui,-apple-system,"Segoe UI",Roboto,sans-serif';
+let ed = null;                      // what's being edited right now: { shot, frame, canvas, sel }
+
+function edWrap(ctx, text, max) {
+  const out = [];
+  for (const para of text.split('\n')) {
+    let line = '';
+    for (const word of para.split(' ')) {
+      const test = line ? line + ' ' + word : word;
+      if (ctx.measureText(test).width <= max) { line = test; continue; }
+      if (line) out.push(line);
+      line = '';
+      for (const ch of word) { if (ctx.measureText(line + ch).width > max && line) { out.push(line); line = ''; } line += ch; }
+    }
+    out.push(line);
+  }
+  return out;
+}
+/* draws one piece of text or sticker; the same code draws the screen and the shared copy, so they match */
+function edDrawLayer(ctx, W, H, L) {
+  const size = L.s * W;
+  ctx.save();
+  ctx.translate(L.x * W, L.y * H); ctx.rotate(L.r || 0);
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round';
+  let w, h;
+  if (L.type === 'sticker') {
+    ctx.font = `${size}px ${ED_FONT}`; ctx.fillStyle = '#000';
+    ctx.fillText(L.text, 0, 0); w = h = size * 1.15;
+  } else {
+    ctx.font = `${L.style === 'bar' ? 600 : 800} ${size}px ${ED_FONT}`;
+    const lines = edWrap(ctx, L.text, W * 0.9), lh = size * 1.25;
+    const tw = Math.max(...lines.map(l => ctx.measureText(l).width));
+    w = tw + size * 0.8; h = lines.length * lh + size * 0.3;
+    if (L.style === 'bar') { w = W * 1.02; ctx.fillStyle = 'rgba(0,0,0,.55)'; ctx.fillRect(-w / 2, -h / 2, w, h); }
+    if (L.style === 'box') { ctx.fillStyle = L.color; ctx.beginPath(); fxRound(ctx, -w / 2, -h / 2, w, h, size * 0.35); ctx.fill(); }
+    lines.forEach((line, i) => {
+      const y = (i - (lines.length - 1) / 2) * lh;
+      if (L.style === 'bold') { ctx.lineWidth = size * 0.18; ctx.strokeStyle = L.color === '#111111' ? '#fff' : 'rgba(0,0,0,.85)'; ctx.strokeText(line, 0, y); }
+      if (L.style === 'neon') { ctx.shadowColor = L.color; ctx.shadowBlur = size * 0.7; ctx.lineWidth = size * 0.09; ctx.strokeStyle = L.color; ctx.strokeText(line, 0, y); ctx.strokeText(line, 0, y); }
+      ctx.fillStyle = L.style === 'box' ? (['#ffffff', '#fde047', '#f59e0b', '#22c55e'].includes(L.color) ? '#111' : '#fff') : L.style === 'neon' ? '#fff' : L.color;
+      ctx.fillText(line, 0, y);
+    });
+  }
+  ctx.restore();
+  return { w, h };
+}
+const edBake = (ctx, W, H, layers) => layers.forEach(L => edDrawLayer(ctx, W, H, L));
+
+function edPaint() {
+  if (!ed) return;
+  const cv = ed.canvas, r = ed.frame.getBoundingClientRect(), k = Math.min(2, devicePixelRatio || 1);
+  const W = Math.max(1, Math.round(r.width * k)), H = Math.max(1, Math.round(r.height * k));
+  if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
+  const cx = cv.getContext('2d'); cx.clearRect(0, 0, W, H);
+  ed.shot.layers.forEach((L, i) => {
+    const b = edDrawLayer(cx, W, H, L); L.bw = b.w / W; L.bh = b.h / H;
+    if (i === ed.sel) { cx.save(); cx.translate(L.x * W, L.y * H); cx.rotate(L.r || 0); cx.setLineDash([6 * k, 5 * k]); cx.lineWidth = 1.5 * k; cx.strokeStyle = '#fff'; cx.shadowColor = '#000'; cx.shadowBlur = 3; cx.strokeRect(-Math.min(b.w, W - 6) / 2, -b.h / 2, Math.min(b.w, W - 6), b.h); cx.restore(); }
+  });
+  cv.style.touchAction = ed.shot.layers.length ? 'none' : 'auto';
+}
+function edBar() {
+  const bar = $('#edBar'); if (!ed) { bar.classList.add('hidden'); bar.innerHTML = ''; return; }
+  bar.classList.remove('hidden');
+  const L = ed.shot.layers[ed.sel];
+  bar.innerHTML = `<div class="edrow"><button class="btn ghost small" id="edText">Aa Text</button><button class="btn ghost small" id="edSticker">😀 Sticker</button>
+    ${L ? `${L.type === 'text' ? '<button class="btn ghost small" id="edEdit">✏️ Edit</button>' : ''}<button class="btn ghost small" id="edDel">🗑️ Delete</button>` : ''}</div>
+    ${L ? `<div class="edrow"><label>Size <input type="range" id="edSize" min="3" max="45" step="0.5" value="${L.s * 100}"></label><label>Turn <input type="range" id="edTurn" min="-180" max="180" value="${Math.round((L.r || 0) * 180 / Math.PI)}"></label></div>`
+      : ed.shot.layers.length ? '<div class="fnote">Drag to move. Pinch or tap one to resize and turn it.</div>' : ''}`;
+  $('#edText').onclick = () => edTextPanel(null);
+  $('#edSticker').onclick = edStickerPanel;
+  if (!L) return;
+  if (L.type === 'text') $('#edEdit').onclick = () => edTextPanel(L);
+  $('#edDel').onclick = () => { ed.shot.layers.splice(ed.sel, 1); ed.sel = -1; edPaint(); edBar(); paintSnap(); };
+  $('#edSize').oninput = e => { L.s = e.target.value / 100; edPaint(); };
+  $('#edTurn').oninput = e => { L.r = e.target.value * Math.PI / 180; edPaint(); };
+}
+function edClosePanel() { $('#edPanel').classList.add('hidden'); $('#edPanel').innerHTML = ''; }
+function edAdd(L) { ed.shot.layers.push(L); ed.sel = ed.shot.layers.length - 1; edPaint(); edBar(); paintSnap(); }
+function edTextPanel(layer) {
+  if (!ed || snap?.busy) return;
+  const target = ed, p = $('#edPanel');
+  const d = { text: layer?.text || '', style: layer?.style || LS.get('edstyle', 'bar'), color: layer?.color || '#ffffff' };
+  p.innerHTML = `<div class="edbox"><textarea id="edInput" rows="3" maxlength="140" placeholder="Type something…"></textarea>
+    <div class="edrow">${ED_STYLES.map(([id, n]) => `<button class="btn ghost small" data-style="${id}">${n}</button>`).join('')}</div>
+    <div class="edrow">${ED_COLORS.map(c => `<button class="sw" data-color="${c}" style="background:${c}" aria-label="Colour"></button>`).join('')}</div>
+    <div class="edrow"><button class="btn ghost" id="edCancel">Cancel</button><button class="btn" id="edDone">Done</button></div></div>`;
+  p.classList.remove('hidden');
+  const input = $('#edInput'); input.value = d.text; input.focus();
+  const mark = () => {
+    p.querySelectorAll('[data-style]').forEach(b => b.classList.toggle('on', b.dataset.style === d.style));
+    p.querySelectorAll('[data-color]').forEach(b => b.classList.toggle('on', b.dataset.color === d.color));
+  };
+  p.querySelectorAll('[data-style]').forEach(b => b.onclick = () => { d.style = b.dataset.style; mark(); });
+  p.querySelectorAll('[data-color]').forEach(b => b.onclick = () => { d.color = b.dataset.color; mark(); });
+  mark();
+  $('#edCancel').onclick = edClosePanel;
+  $('#edDone').onclick = () => {
+    if (ed !== target) return edClosePanel();
+    let text = input.value.trim();
+    if (text) { text = cleanOrBlock(text); if (text === null) return; }
+    LS.set('edstyle', d.style);
+    edClosePanel();
+    if (layer) {
+      if (text) Object.assign(layer, { text, style: d.style, color: d.color }); else { ed.shot.layers.splice(ed.shot.layers.indexOf(layer), 1); ed.sel = -1; }
+      edPaint(); edBar(); paintSnap();
+    } else if (text) edAdd({ type: 'text', text, style: d.style, color: d.color, x: 0.5, y: Math.min(0.85, 0.5 + ed.shot.layers.length * 0.1), s: d.style === 'bar' ? 0.055 : 0.085, r: 0 });
+  };
+}
+function edStickerPanel() {
+  if (!ed || snap?.busy) return;
+  const target = ed, p = $('#edPanel');
+  p.innerHTML = `<div class="edbox"><div class="stickers">${ED_STICKERS.map(s => `<button>${s}</button>`).join('')}</div><div class="edrow"><button class="btn ghost" id="edCancel">Cancel</button></div></div>`;
+  p.classList.remove('hidden');
+  $('#edCancel').onclick = edClosePanel;
+  p.querySelectorAll('.stickers button').forEach(b => b.onclick = () => { edClosePanel(); if (ed === target) edAdd({ type: 'sticker', text: b.textContent, x: 0.5, y: 0.35, s: 0.2, r: 0 }); });
+}
+function edHit(px, py) {
+  const r = ed.frame.getBoundingClientRect();
+  for (let i = ed.shot.layers.length - 1; i >= 0; i--) {
+    const L = ed.shot.layers[i], dx = px - L.x * r.width, dy = py - L.y * r.height, c = Math.cos(-(L.r || 0)), s = Math.sin(-(L.r || 0));
+    if (Math.abs(dx * c - dy * s) <= L.bw * r.width / 2 + 10 && Math.abs(dx * s + dy * c) <= L.bh * r.height / 2 + 10) return i;
+  }
+  return -1;
+}
+function edWire(cv, video) {
+  const pts = new Map(); let drag = null, pinch = null;
+  const at = e => { const r = cv.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top, w: r.width, h: r.height }; };
+  cv.onpointerdown = e => {
+    if (!ed || snap?.busy) return;
+    const p = at(e); pts.set(e.pointerId, p);
+    try { cv.setPointerCapture(e.pointerId); } catch (_) {}
+    if (pts.size === 2 && ed.sel >= 0) {
+      const [a, b] = [...pts.values()], L = ed.shot.layers[ed.sel];
+      pinch = { d: Math.hypot(b.x - a.x, b.y - a.y) || 1, a: Math.atan2(b.y - a.y, b.x - a.x), s: L.s, r: L.r || 0 }; drag = null;
+    } else {
+      const i = edHit(p.x, p.y), L = ed.shot.layers[i];
+      drag = { i, again: i >= 0 && i === ed.sel, x: p.x, y: p.y, lx: L?.x, ly: L?.y, moved: false };
+      ed.sel = i; edPaint(); edBar();
+    }
+  };
+  cv.onpointermove = e => {
+    if (!ed || !pts.has(e.pointerId)) return;
+    const p = at(e); pts.set(e.pointerId, p);
+    const L = ed.shot.layers[ed.sel]; if (!L) { if (drag && Math.hypot(p.x - drag.x, p.y - drag.y) > 8) drag.moved = true; return; }
+    if (pinch && pts.size === 2) {
+      const [a, b] = [...pts.values()];
+      L.s = Math.max(0.03, Math.min(0.6, pinch.s * Math.hypot(b.x - a.x, b.y - a.y) / pinch.d));
+      L.r = pinch.r + Math.atan2(b.y - a.y, b.x - a.x) - pinch.a; edPaint();
+    } else if (drag) {
+      if (!drag.moved && Math.hypot(p.x - drag.x, p.y - drag.y) < 5) return;
+      drag.moved = true;
+      L.x = Math.max(0.02, Math.min(0.98, drag.lx + (p.x - drag.x) / p.w)); L.y = Math.max(0.02, Math.min(0.98, drag.ly + (p.y - drag.y) / p.h)); edPaint();
+    }
+  };
+  const up = e => {
+    if (!pts.delete(e.pointerId) || !ed) return;
+    if (pinch) { if (!pts.size) { pinch = null; edBar(); } return; }
+    const d = drag; drag = null; if (!d || d.moved || e.type === 'pointercancel') return;
+    if (d.again && ed.shot.layers[d.i]?.type === 'text') edTextPanel(ed.shot.layers[d.i]);
+    else if (d.i < 0 && video) video.paused ? video.play().catch(() => {}) : video.pause();
+  };
+  cv.onpointerup = up; cv.onpointercancel = up;
+  cv.onwheel = e => { if (!ed || ed.sel < 0) return; e.preventDefault(); const L = ed.shot.layers[ed.sel]; L.s = Math.max(0.03, Math.min(0.6, L.s * (e.deltaY < 0 ? 1.08 : 0.92))); edPaint(); edBar(); };
+}
+/* put the editing layer over the picture, shaped exactly like the picture */
+function edMount(shot) {
+  edClose();
+  const stage = $('#snapStage'), media = stage.querySelector('img,video'); if (!media) return;
+  shot.layers ||= [];
+  const frame = document.createElement('div'); frame.className = 'edframe';
+  media.replaceWith(frame); frame.appendChild(media);
+  const cv = document.createElement('canvas'); cv.className = 'edcv'; frame.appendChild(cv);
+  const video = media.tagName === 'VIDEO' ? media : null;
+  ed = { shot, frame, canvas: cv, sel: -1, ro: null };
+  const mine = ed;
+  const fit = () => {
+    if (ed !== mine) return;
+    const mw = video ? media.videoWidth : media.naturalWidth, mh = video ? media.videoHeight : media.naturalHeight; if (!mw) return;
+    const k = Math.min(stage.clientWidth / mw, stage.clientHeight / mh);
+    frame.style.width = Math.round(mw * k) + 'px'; frame.style.height = Math.round(mh * k) + 'px';
+    edPaint();
+  };
+  if (video) {
+    const play = document.createElement('button'); play.className = 'edplay'; play.textContent = '▶'; play.setAttribute('aria-label', 'Play video');
+    play.onclick = () => video.play().catch(() => {}); frame.appendChild(play);
+    video.onplay = () => play.classList.add('hidden'); video.onpause = video.onended = () => play.classList.remove('hidden');
+    video.onloadedmetadata = fit;
+  } else media.onload = fit;
+  mine.ro = new ResizeObserver(fit); mine.ro.observe(stage);
+  edWire(cv, video); fit(); edBar();
+}
+function edClose() { ed?.ro?.disconnect(); ed = null; edClosePanel(); edBar(); }
+
+/* ---------- face tracking (runs on this device; nothing is sent anywhere) ---------- */
+const FACE_BASE = 'https://cdn.jsdelivr.net/npm/@mediapipe/face_mesh@0.4.1633559619/';
+let faceLoad = null, faceSink = null;
+function loadFace() {
+  return faceLoad || (faceLoad = (async () => {
+    if (!window.FaceMesh) await new Promise((res, rej) => {
+      const s = document.createElement('script'); s.src = FACE_BASE + 'face_mesh.js'; s.crossOrigin = 'anonymous';
+      s.onload = res; s.onerror = () => { s.remove(); rej(new Error('load')); }; document.head.appendChild(s);
+    });
+    const fm = new window.FaceMesh({ locateFile: f => FACE_BASE + f });
+    fm.setOptions({ maxNumFaces: 1, refineLandmarks: false, minDetectionConfidence: 0.5, minTrackingConfidence: 0.5, selfieMode: false });
+    fm.onResults(r => faceSink?.(r.multiFaceLandmarks?.[0] || null));
+    await fm.initialize();
+    return fm;
+  })().catch(e => { faceLoad = null; throw e; }));
+}
+
+/* ---------- drawing helpers ---------- */
+function fxRound(c, x, y, w, h, r) { r = Math.min(r, w / 2, h / 2); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
+function fxText(c, text, x, y, size, color = '#fff', max) {
+  c.save(); c.font = `800 ${size}px ${ED_FONT}`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineJoin = 'round';
+  const w = c.measureText(text).width; if (max && w > max) { size *= max / w; c.font = `800 ${size}px ${ED_FONT}`; }
+  c.lineWidth = size * 0.2; c.strokeStyle = 'rgba(0,0,0,.75)'; c.strokeText(text, x, y); c.fillStyle = color; c.fillText(text, x, y); c.restore();
+}
+function fxCard(c, x, y, w, h, fill = 'rgba(0,0,0,.6)') { c.save(); c.fillStyle = fill; c.beginPath(); fxRound(c, x - w / 2, y - h / 2, w, h, h * 0.22); c.fill(); c.restore(); }
+function fxEmoji(c, e, x, y, size, rot = 0) { c.save(); c.translate(x, y); c.rotate(rot); c.font = `${size}px ${ED_FONT}`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = '#000'; c.fillText(e, 0, 0); c.restore(); }
+const fxPick = a => a[Math.floor(Math.random() * a.length)];
+const fxShuffle = a => a.map(v => [Math.random(), v]).sort((x, y) => x[0] - y[0]).map(v => v[1]);
+/* turn the face points into handy measurements (in canvas pixels) */
+function faceShape(pt) {
+  const mid = (a, b) => ({ x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }), dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+  let e1 = mid(pt(33), pt(133)), e2 = mid(pt(362), pt(263)); if (e1.x > e2.x) [e1, e2] = [e2, e1];
+  const eyes = mid(e1, e2), angle = Math.atan2(e2.y - e1.y, e2.x - e1.x), w = dist(pt(234), pt(454)), h = dist(pt(10), pt(152)) || 1;
+  const local = p => { const dx = p.x - eyes.x, dy = p.y - eyes.y, c = Math.cos(-angle), s = Math.sin(-angle); return { x: dx * c - dy * s, y: dx * s + dy * c }; };
+  return { eyes, angle, w, h, local, top: pt(10), nose: pt(1), lipTop: pt(13), mouth: mid(pt(13), pt(14)), open: dist(pt(13), pt(14)) / h, eyeGap: dist(e1, e2) };
+}
+function inFace(c, f, draw) { c.save(); c.translate(f.eyes.x, f.eyes.y); c.rotate(f.angle); draw(f.w); c.restore(); }
+const above = (f, W, H, gap) => f ? { x: f.top.x, y: Math.max(H * 0.17, f.top.y - f.h * gap) } : { x: W / 2, y: H * 0.2 };
+
+/* ---------- filters and games ---------- */
+const SPINS = [
+  ['What food are you?', ['Pizza 🍕', 'Sushi 🍣', 'Taco 🌮', 'Pancakes 🥞', 'Mango 🥭', 'Dumpling 🥟', 'Donut 🍩', 'Broccoli 🥦']],
+  ['Your vibe today', ['Main character 🌟', 'Sleepy koala 🐨', 'Snack boss 🍟', 'Study machine 📚', 'Meme lord 🐸', 'Sporty legend ⚽', 'Chaos gremlin 😈', 'Chill cloud ☁️']],
+  ['Your superpower', ['Flying 🕊️', 'Invisibility 🫥', 'Super speed ⚡', 'Reading minds 🧠', 'Talking to cats 🐱', 'Infinite snacks 🍫', 'Time travel ⏳', 'Never tired 🔋']],
+  ['In 10 years you’ll be…', ['An astronaut 🚀', 'A chef 👨‍🍳', 'A game maker 🎮', 'A vet 🐾', 'A pro athlete 🏅', 'A musician 🎸', 'An inventor 💡', 'A movie director 🎬']]
+];
+const SAY_WORDS = [['dog', '🐶'], ['cat', '🐱'], ['pizza', '🍕'], ['banana', '🍌'], ['apple', '🍎'], ['car', '🚗'], ['fish', '🐟'], ['star', '⭐'], ['moon', '🌙'], ['sun', '☀️'], ['tree', '🌳'], ['book', '📕'], ['ball', '⚽'], ['cake', '🎂'], ['frog', '🐸'], ['house', '🏠'], ['rainbow', '🌈'], ['rocket', '🚀'], ['shoe', '👟'], ['hat', '🎩']];
+const EITHER = [['🍕 Pizza', '🍔 Burger'], ['🏖️ Beach', '❄️ Snow'], ['🐶 Dogs', '🐱 Cats'], ['🌅 Early bird', '🦉 Night owl'], ['🎮 Gaming', '⚽ Sport'], ['🍫 Chocolate', '🍬 Lollies'], ['🎬 Movies', '🎵 Music'], ['✈️ Fly', '🫥 Invisible'], ['🍦 Ice cream', '🧋 Bubble tea'], ['📱 Phone', '💻 Laptop']];
+
+const FX = [
+  { id: 'none', icon: '🚫', name: 'None' },
+  { id: 'puppy', icon: '🐶', name: 'Puppy', face: true, draw(c, W, H, f) {
+    if (!f) return;
+    const nose = f.local(f.nose), lip = f.local(f.lipTop), top = f.local(f.top);
+    inFace(c, f, w => {
+      for (const side of [-1, 1]) {
+        c.save(); c.translate(side * w * 0.45, top.y - w * 0.06); c.rotate(side * 0.55);
+        c.fillStyle = '#7a4a2b'; c.beginPath(); c.ellipse(0, w * 0.08, w * 0.17, w * 0.31, 0, 0, 7); c.fill();
+        c.fillStyle = '#e6a6a0'; c.beginPath(); c.ellipse(0, w * 0.12, w * 0.08, w * 0.2, 0, 0, 7); c.fill(); c.restore();
+      }
+      if (f.open > 0.1) { c.fillStyle = '#f2708a'; c.beginPath(); fxRound(c, -w * 0.11, lip.y + w * 0.04, w * 0.22, w * 0.18 + f.open * f.h * 0.8, w * 0.11); c.fill(); c.strokeStyle = '#c94b68'; c.lineWidth = w * 0.012; c.beginPath(); c.moveTo(0, lip.y + w * 0.08); c.lineTo(0, lip.y + w * 0.17 + f.open * f.h * 0.5); c.stroke(); }
+      c.fillStyle = '#221814'; c.beginPath(); c.ellipse(nose.x, nose.y, w * 0.13, w * 0.09, 0, 0, 7); c.fill();
+      c.fillStyle = 'rgba(255,255,255,.55)'; c.beginPath(); c.ellipse(nose.x - w * 0.04, nose.y - w * 0.03, w * 0.03, w * 0.018, 0, 0, 7); c.fill();
+    });
+  } },
+  { id: 'shades', icon: '😎', name: 'Shades', face: true, draw(c, W, H, f, st, t) {
+    if (!f) return;
+    inFace(c, f, w => {
+      const g = f.eyeGap / 2, rw = w * 0.2, rh = w * 0.13;
+      c.lineWidth = w * 0.03; c.strokeStyle = '#111';
+      c.beginPath(); c.moveTo(-g + rw, -rh * 0.3); c.quadraticCurveTo(0, -rh * 0.75, g - rw, -rh * 0.3); c.moveTo(-g - rw, -rh * 0.3); c.lineTo(-w * 0.52, -rh * 0.6); c.moveTo(g + rw, -rh * 0.3); c.lineTo(w * 0.52, -rh * 0.6); c.stroke();
+      for (const x of [-g, g]) {
+        const grad = c.createLinearGradient(x - rw, -rh, x + rw, rh); grad.addColorStop(0, '#312e81'); grad.addColorStop(0.5, '#0b0b12'); grad.addColorStop(1, '#831843');
+        c.fillStyle = grad; c.beginPath(); fxRound(c, x - rw, -rh * 0.75, rw * 2, rh * 1.6, rh * 0.6); c.fill(); c.stroke();
+        const slide = ((t / 1400) % 2) - 0.5; c.save(); c.clip(); c.fillStyle = 'rgba(255,255,255,.28)'; c.beginPath(); const sx = x - rw + slide * rw * 3; c.moveTo(sx, rh); c.lineTo(sx + rw * 0.35, rh); c.lineTo(sx + rw * 0.85, -rh); c.lineTo(sx + rw * 0.5, -rh); c.fill(); c.restore();
+      }
+    });
+  } },
+  { id: 'crown', icon: '👑', name: 'Crown', face: true, draw(c, W, H, f, st, t) {
+    if (!f) return;
+    const top = f.local(f.top);
+    inFace(c, f, w => {
+      const y = top.y - w * 0.02, hw = w * 0.4, hh = w * 0.34;
+      const g = c.createLinearGradient(0, y - hh, 0, y); g.addColorStop(0, '#fde68a'); g.addColorStop(1, '#d97706');
+      c.fillStyle = g; c.strokeStyle = '#92400e'; c.lineWidth = w * 0.015;
+      c.beginPath(); c.moveTo(-hw, y); c.lineTo(-hw, y - hh); c.lineTo(-hw * 0.5, y - hh * 0.45); c.lineTo(0, y - hh * 1.15); c.lineTo(hw * 0.5, y - hh * 0.45); c.lineTo(hw, y - hh); c.lineTo(hw, y); c.closePath(); c.fill(); c.stroke();
+      [['#ef4444', -hw * 0.55], ['#3b82f6', 0], ['#22c55e', hw * 0.55]].forEach(([col, x]) => { c.fillStyle = col; c.beginPath(); c.arc(x, y - hh * 0.2, w * 0.04, 0, 7); c.fill(); });
+      for (let i = 0; i < 6; i++) fxEmoji(c, '✨', Math.cos(t / 900 + i * 1.05) * w * 0.72, y - hh * 0.2 + Math.sin(t / 900 + i * 1.05) * w * 0.3, w * (0.08 + 0.04 * Math.sin(t / 200 + i)));
+    });
+  } },
+  { id: 'fancy', icon: '🥸', name: 'Fancy', face: true, draw(c, W, H, f) {
+    if (!f) return;
+    const nose = f.local(f.nose), lip = f.local(f.lipTop), top = f.local(f.top);
+    inFace(c, f, w => {
+      const y = nose.y + (lip.y - nose.y) * 0.62;
+      c.fillStyle = '#2b1a10';
+      for (const s of [-1, 1]) { c.beginPath(); c.moveTo(0, y - w * 0.035); c.bezierCurveTo(s * w * 0.13, y - w * 0.09, s * w * 0.2, y + w * 0.07, s * w * 0.35, y - w * 0.05); c.bezierCurveTo(s * w * 0.28, y + w * 0.13, s * w * 0.1, y + w * 0.1, 0, y + w * 0.02); c.fill(); }
+      c.strokeStyle = '#d4af37'; c.lineWidth = w * 0.025; c.fillStyle = 'rgba(190,230,255,.18)'; c.beginPath(); c.arc(f.eyeGap / 2, 0, w * 0.15, 0, 7); c.fill(); c.stroke();
+      c.lineWidth = w * 0.008; c.beginPath(); c.moveTo(f.eyeGap / 2 + w * 0.13, w * 0.07); c.quadraticCurveTo(w * 0.62, w * 0.4, w * 0.42, w * 0.9); c.stroke();
+      c.fillStyle = '#151515'; c.beginPath(); fxRound(c, -w * 0.31, top.y - w * 0.56, w * 0.62, w * 0.55, w * 0.04); c.fill(); c.fillRect(-w * 0.5, top.y - w * 0.07, w, w * 0.08);
+      c.fillStyle = '#991b1b'; c.fillRect(-w * 0.31, top.y - w * 0.2, w * 0.62, w * 0.11);
+    });
+  } },
+  { id: 'rainbow', icon: '🌈', name: 'Rainbow', face: true, draw(c, W, H, f, st, t) {
+    if (!f) return;
+    if (f.open <= 0.11) { const p = above(f, W, H, 0.45); fxText(c, 'Open your mouth 😮', p.x, p.y, W * 0.05, '#fff', W * 0.9); return; }
+    inFace(c, f, w => {
+      const m = f.local(f.mouth), topW = w * 0.28, botW = w * 1.1, len = H;
+      ['#ef4444', '#f97316', '#facc15', '#22c55e', '#3b82f6', '#8b5cf6'].forEach((col, i) => {
+        c.fillStyle = col; c.globalAlpha = 0.9; c.beginPath();
+        const wob = Math.sin(t / 110 + i) * w * 0.02;
+        c.moveTo(m.x - topW / 2 + topW * i / 6, m.y); c.lineTo(m.x - topW / 2 + topW * (i + 1.05) / 6, m.y);
+        c.quadraticCurveTo(m.x - botW / 3 + botW * (i + 1) / 9 + wob, m.y + w * 0.7, m.x - botW / 2 + botW * (i + 1.05) / 6 + wob, m.y + len); c.lineTo(m.x - botW / 2 + botW * i / 6 + wob, m.y + len);
+        c.quadraticCurveTo(m.x - botW / 3 + botW * i / 9 + wob, m.y + w * 0.7, m.x - topW / 2 + topW * i / 6, m.y); c.fill();
+      });
+      c.globalAlpha = 1;
+    });
+  } },
+
+  /* ----- games ----- */
+  { id: 'spin', icon: '🎰', name: 'Which are you?', game: true, face: true, mic: true, hint: 'Say anything to stop the wheel',
+    start: () => { const [q, a] = fxPick(SPINS); return { q, a, i: 0, next: 0, step: 80, stopping: false, done: false }; },
+    tap(st) { if (st.time > 300) st.stopping = true; },
+    draw(c, W, H, f, st, t, dt, level) {
+      const p = above(f, W, H, 0.4);
+      if (!st.done) {
+        if (st.time > 1200 && (level > 0.18 || (f && f.open > 0.14))) st.stopping = true;
+        st.next -= dt;
+        if (st.next <= 0) { st.i = (st.i + 1) % st.a.length; if (st.stopping) { st.step *= 1.28; if (st.step > 420) st.done = true; } st.next = st.step; }
+      }
+      fxText(c, st.q, p.x, p.y - W * 0.1, W * 0.055, '#fff', W * 0.9);
+      fxCard(c, p.x, p.y, W * 0.74, W * 0.13, st.done ? '#7c3aed' : 'rgba(0,0,0,.65)');
+      fxText(c, st.a[st.i], p.x, p.y, W * 0.065, st.done ? '#fde047' : '#fff', W * 0.68);
+      if (st.done) { for (let i = 0; i < 18; i++) fxEmoji(c, ['🎉', '✨', '⭐'][i % 3], (i * 0.137 % 1) * W, ((i * 0.31 + t / 2600) % 1) * H, W * 0.05); }
+      else fxText(c, st.stopping ? 'Stopping…' : 'Say anything to stop! 🗣️', W / 2, H * 0.92, W * 0.05, '#fff', W * 0.9);
+    } },
+  { id: 'say', icon: '🗣️', name: 'Say it!', game: true, face: true, mic: true, speech: true, hint: 'Name each picture out loud. 20 seconds!',
+    start: () => ({ list: fxShuffle(SAY_WORDS), i: 0, score: 0, left: 20000, flash: 0, heard: '', done: false }),
+    word: st => st.list[st.i % st.list.length][0],
+    hit(st) { if (st.done) return; st.score++; st.i++; st.flash = 450; st.heard = ''; },
+    hear(st, said) { if (st.done) return; st.heard = said.slice(-40); if (new RegExp('\\b' + this.word(st) + '(s|es)?\\b', 'i').test(said)) { this.hit(st); return true; } return false; },
+    tap(st) { if (st.done || st.time < 300) return; if (fxLive.speechOk) { st.i++; st.heard = ''; } else this.hit(st); },
+    draw(c, W, H, f, st, t, dt) {
+      st.left -= dt; st.flash -= dt; if (st.left <= 0) st.done = true;
+      const p = above(f, W, H, 0.45);
+      if (st.done) { fxCard(c, W / 2, H * 0.22, W * 0.82, W * 0.24, '#7c3aed'); fxText(c, `You got ${st.score}! 🏆`, W / 2, H * 0.22, W * 0.1, '#fde047', W * 0.76); return; }
+      fxCard(c, p.x, p.y, W * 0.26, W * 0.26, st.flash > 0 ? '#16a34a' : 'rgba(255,255,255,.88)');
+      fxEmoji(c, st.list[st.i % st.list.length][1], p.x, p.y + W * 0.008, W * 0.16);
+      fxText(c, `⏱ ${Math.ceil(st.left / 1000)}`, W * 0.14, H * 0.07, W * 0.065); fxText(c, `⭐ ${st.score}`, W * 0.86, H * 0.07, W * 0.065);
+      fxText(c, fxLive.speechOk ? 'What is it? Say it! (tap to skip)' : 'Say it, then tap the screen', W / 2, H * 0.9, W * 0.05, '#fff', W * 0.92);
+      if (st.heard) fxText(c, '“' + st.heard + '”', W / 2, H * 0.955, W * 0.036, '#ddd', W * 0.9);
+    } },
+  { id: 'flap', icon: '📢', name: 'Noise flyer', game: true, mic: true, hint: 'Make noise to fly. Go quiet to drop.',
+    start: () => ({ y: 0.5, v: 0, pipes: [], gap: 900, score: 0, dead: false, boost: 0 }),
+    tap(st) { st.boost = 220; },
+    draw(c, W, H, f, st, t, dt, level) {
+      const k = Math.min(dt, 50) / 1000, bx = W * 0.25, r = W * 0.045;
+      if (!st.dead) {
+        st.boost -= dt;
+        const push = Math.max(level > 0.08 ? Math.min(1, level * 2.2) : 0, st.boost > 0 ? 0.8 : 0);
+        st.v += (0.9 - push * 2.4) * k; st.v = Math.max(-0.55, Math.min(0.6, st.v)); st.y += st.v * k;
+        if (st.y < 0.04) { st.y = 0.04; st.v = 0; }
+        st.gap -= dt; if (st.gap <= 0 && st.time > 800) { st.pipes.push({ x: 1.1, mid: 0.3 + Math.random() * 0.4, got: false }); st.gap = 2300; }
+        for (const p of st.pipes) {
+          p.x -= 0.27 * k;
+          if (!p.got && p.x * W < bx - W * 0.09) { p.got = true; st.score++; }
+          if (Math.abs(p.x * W - bx) < W * 0.07 + r * 0.6 && Math.abs(st.y - p.mid) * H > H * 0.19 - r * 0.7) st.dead = true;
+        }
+        st.pipes = st.pipes.filter(p => p.x > -0.2);
+        if (st.y > 0.97) st.dead = true;
+      }
+      c.save(); c.fillStyle = 'rgba(34,197,94,.85)'; c.strokeStyle = '#14532d'; c.lineWidth = W * 0.008;
+      for (const p of st.pipes) for (const [y0, y1] of [[-10, (p.mid - 0.19) * H], [(p.mid + 0.19) * H, H + 10]]) { c.beginPath(); fxRound(c, p.x * W - W * 0.07, y0, W * 0.14, y1 - y0, W * 0.025); c.fill(); c.stroke(); }
+      c.restore();
+      fxEmoji(c, st.dead ? '💥' : '🐤', bx, st.y * H, r * 2.5, Math.max(-0.4, Math.min(0.5, st.v)));
+      fxText(c, String(st.score), W / 2, H * 0.08, W * 0.12);
+      c.fillStyle = 'rgba(0,0,0,.45)'; c.fillRect(W * 0.94, H * 0.55, W * 0.03, H * 0.4); c.fillStyle = '#fde047'; c.fillRect(W * 0.94, H * (0.95 - 0.4 * Math.min(1, level * 2.2)), W * 0.03, H * 0.4 * Math.min(1, level * 2.2));
+      if (st.dead) { fxCard(c, W / 2, H * 0.45, W * 0.8, W * 0.22, '#7c3aed'); fxText(c, `Score ${st.score}`, W / 2, H * 0.42, W * 0.085, '#fde047'); fxText(c, 'Tap to try again', W / 2, H * 0.49, W * 0.045); }
+    } },
+  { id: 'munch', icon: '🍕', name: 'Munch', game: true, face: true, hint: 'Open your mouth to eat the food. Dodge the socks!',
+    start: () => ({ items: [], next: 400, score: 0, left: 25000, done: false, yum: 0, word: '' }),
+    draw(c, W, H, f, st, t, dt) {
+      if (!st.done && f) {
+        st.left -= dt; st.next -= dt; st.yum -= dt; if (st.left <= 0) st.done = true;
+        if (st.next <= 0) { const bad = Math.random() < 0.2; st.items.push({ e: bad ? '🧦' : fxPick(['🍕', '🍔', '🍩', '🍓', '🍟', '🍣', '🍪']), bad, x: Math.max(0.12, Math.min(0.88, f.mouth.x / W + (Math.random() - 0.5) * 0.5)), y: -0.05, v: 0.26 + Math.random() * 0.14 }); st.next = 750; }
+        for (const it of st.items) {
+          it.y += it.v * Math.min(dt, 50) / 1000;
+          if (f.open > 0.1 && Math.hypot(it.x * W - f.mouth.x, it.y * H - f.mouth.y) < Math.max(f.w * 0.27, W * 0.07)) { it.gone = true; st.score = Math.max(0, st.score + (it.bad ? -2 : 1)); st.yum = 500; st.word = it.bad ? 'Yuck! 🤢' : 'Yum!'; }
+        }
+        st.items = st.items.filter(it => !it.gone && it.y < 1.1);
+      }
+      if (st.done) { fxCard(c, W / 2, H * 0.22, W * 0.82, W * 0.24, '#7c3aed'); fxText(c, `Score ${st.score}! 😋`, W / 2, H * 0.22, W * 0.1, '#fde047', W * 0.76); return; }
+      st.items.forEach(it => fxEmoji(c, it.e, it.x * W, it.y * H, W * 0.1));
+      if (f) { c.strokeStyle = f.open > 0.1 ? '#fde047' : 'rgba(255,255,255,.5)'; c.lineWidth = W * 0.008; c.beginPath(); c.arc(f.mouth.x, f.mouth.y, Math.max(f.w * 0.22, W * 0.05), 0, 7); c.stroke(); }
+      fxText(c, `⏱ ${Math.ceil(st.left / 1000)}`, W * 0.14, H * 0.07, W * 0.065); fxText(c, `⭐ ${st.score}`, W * 0.86, H * 0.07, W * 0.065);
+      if (st.yum > 0 && f) fxText(c, st.word, f.mouth.x, f.mouth.y + f.h * 0.5, W * 0.075, '#fde047');
+    } },
+  { id: 'either', icon: '↔️', name: 'This or that', game: true, face: true, hint: 'Tilt your head towards your pick',
+    start: () => ({ qs: fxShuffle(EITHER).slice(0, 5), i: 0, hold: 0, side: 0, rest: 600, picks: [], done: false }),
+    tap(st, x) { if (!st.done && st.time > 300) this.choose(st, x < 0.5 ? -1 : 1); },
+    choose(st, side) { st.picks.push(st.qs[st.i][side < 0 ? 0 : 1]); st.i++; st.hold = 0; st.side = 0; st.rest = 800; if (st.i >= st.qs.length) st.done = true; },
+    draw(c, W, H, f, st, t, dt) {
+      if (st.done) { fxCard(c, W / 2, H * 0.5, W * 0.84, W * 0.7, 'rgba(76,29,149,.85)'); fxText(c, 'My picks', W / 2, H * 0.5 - W * 0.27, W * 0.075, '#fde047'); st.picks.forEach((p, i) => fxText(c, p, W / 2, H * 0.5 - W * 0.14 + i * W * 0.1, W * 0.06, '#fff', W * 0.76)); return; }
+      st.rest -= dt;
+      const side = !f || st.rest > 0 ? 0 : f.angle > 0.22 ? 1 : f.angle < -0.22 ? -1 : 0;
+      if (side && side === st.side) st.hold += dt; else st.hold = 0;
+      st.side = side;
+      const p = above(f, W, H, 0.42);
+      st.qs[st.i].forEach((text, n) => {
+        const s = n ? 1 : -1, x = W * (n ? 0.74 : 0.26);
+        fxCard(c, x, p.y, W * 0.44, W * 0.15, side === s ? '#7c3aed' : 'rgba(0,0,0,.65)');
+        fxText(c, text, x, p.y, W * 0.055, '#fff', W * 0.4);
+        if (side === s) { c.fillStyle = '#fde047'; c.fillRect(x - W * 0.2, p.y + W * 0.052, W * 0.4 * Math.min(1, st.hold / 800), W * 0.012); }
+      });
+      fxText(c, `${st.i + 1}/${st.qs.length}  ·  Tilt your head to pick`, W / 2, H * 0.92, W * 0.048, '#fff', W * 0.92);
+      if (st.hold >= 800) this.choose(st, side);
+    } }
+];
+
+/* ---------- the live camera with effects ---------- */
+let fxLive = null;
+const fxNow = () => FX.find(f => f.id === (snap?.fx || 'none')) || FX[0];
+function fxStart(s, video) {
+  fxStop();
+  const canvas = document.createElement('canvas'); canvas.className = 'fxcv'; canvas.width = 720; canvas.height = 900;
+  $('#snapStage').appendChild(canvas);
+  const L = fxLive = { s, video, canvas, mirror: s.facing === 'user', points: null, seen: 0, faceState: '', state: null, running: false, level: 0, mic: null, micState: '', audio: null, analyser: null, speech: null, speechOk: false, rec: null, last: performance.now(), raf: 0 };
+  canvas.onclick = e => {
+    const fx = fxNow(); if (!fx.game) return;
+    if (fx.face && L.faceState === 'error') return fxFace(L);
+    const x = (e.clientX - canvas.getBoundingClientRect().left) / canvas.clientWidth;
+    if (!L.running || L.state.done || L.state.dead) return fxPlay();
+    fx.tap?.(L.state, x);
+  };
+  const loop = now => {
+    if (fxLive !== L) return;
+    fxRender(L, canvas.getContext('2d'), canvas.width, canvas.height, now, Math.min(100, now - L.last), true);
+    L.last = now;
+    if (L.rec) fxRecTick(L);
+    L.raf = requestAnimationFrame(loop);
+  };
+  L.raf = requestAnimationFrame(loop);
+  fxChoose(s.fx || 'none', false);
+}
+function fxStop() {
+  const L = fxLive; if (!L) return;
+  fxLive = null; cancelAnimationFrame(L.raf); faceSink = null;
+  if (L.rec) { L.rec.discard = true; try { L.rec.recorder.stop(); } catch (_) {} L.rec.stream.getTracks().forEach(t => t.stop()); L.s.recording = false; }
+  fxQuietSpeech(L);
+  L.mic?.getTracks().forEach(t => t.stop()); L.audio?.close().catch(() => {});
+}
+/* the part of the camera picture that fills our 4:5 frame */
+function fxCrop(v) { let w = v.videoWidth, h = v.videoHeight; if (w / h > 0.8) w = h * 0.8; else h = w / 0.8; return { x: (v.videoWidth - w) / 2, y: (v.videoHeight - h) / 2, w, h }; }
+function fxRender(L, c, W, H, now, dt, live) {
+  const v = L.video; if (!v.videoWidth) { c.fillStyle = '#000'; c.fillRect(0, 0, W, H); return; }
+  const k = fxCrop(v);
+  c.save(); if (L.mirror) { c.translate(W, 0); c.scale(-1, 1); } c.drawImage(v, k.x, k.y, k.w, k.h, 0, 0, W, H); c.restore();
+  const fx = fxNow(); if (fx.id === 'none') return;
+  let face = null;
+  if (L.points && now - L.seen < 500) face = faceShape(i => { const p = L.points[i], x = (p.x * v.videoWidth - k.x) / k.w * W; return { x: L.mirror ? W - x : x, y: (p.y * v.videoHeight - k.y) / k.h * H }; });
+  if (live && L.analyser) {
+    const buf = new Uint8Array(L.analyser.fftSize); L.analyser.getByteTimeDomainData(buf);
+    let sum = 0; for (const b of buf) sum += ((b - 128) / 128) ** 2;
+    L.level = Math.min(1, Math.sqrt(sum / buf.length) * 3);
+  }
+  if (fx.game && !L.running) {
+    fxCard(c, W / 2, H * 0.5, W * 0.84, W * 0.42);
+    fxEmoji(c, fx.icon, W / 2, H * 0.5 - W * 0.11, W * 0.11); fxText(c, fx.name, W / 2, H * 0.5 + W * 0.015, W * 0.08, '#fde047', W * 0.76);
+    fxText(c, fx.hint, W / 2, H * 0.5 + W * 0.09, W * 0.043, '#fff', W * 0.78); fxText(c, 'Tap here to play', W / 2, H * 0.5 + W * 0.155, W * 0.04, '#c4b5fd');
+  } else {
+    if (fx.game && live) L.state.time += dt;
+    c.save(); fx.draw(c, W, H, face, L.state || {}, now, fx.game && live ? dt : 0, L.level); c.restore();
+  }
+  let note = '';
+  if (fx.face) note = L.faceState === 'loading' ? 'Loading face tracking… (the first time takes a bit)' : L.faceState === 'error' ? 'Face tracking didn’t load. Tap its button to retry.' : !face ? 'Looking for your face… 👀' : '';
+  if (fx.mic && L.micState === 'error') note = 'No microphone. Tap the screen to play instead.';
+  if (note && live) fxText(c, note, W / 2, H * 0.78, W * 0.042, '#fff', W * 0.94);
+}
+async function fxFace(L) {
+  if (L.faceState === 'ready' || L.faceState === 'loading') return;
+  L.faceState = 'loading';
+  let fm;
+  try { fm = await loadFace(); } catch (_) { if (fxLive === L) L.faceState = 'error'; return; }
+  if (fxLive !== L) return;
+  L.faceState = 'ready';
+  let fails = 0;
+  const step = async () => {
+    if (fxLive !== L) return;
+    if (fxNow().face && L.video.videoWidth && !document.hidden) {
+      try {
+        faceSink = pts => {
+          if (fxLive !== L || !pts) return;
+          const old = L.points && performance.now() - L.seen < 300 ? L.points : null;     // a little smoothing stops the jitter
+          L.points = old ? pts.map((p, i) => ({ x: old[i].x + (p.x - old[i].x) * 0.65, y: old[i].y + (p.y - old[i].y) * 0.65 })) : pts;
+          L.seen = performance.now();
+        };
+        await fm.send({ image: L.video }); fails = 0;
+      } catch (_) { if (++fails > 30) { L.faceState = 'error'; faceLoad = null; return; } }
+    }
+    setTimeout(() => requestAnimationFrame(step), 15);
+  };
+  step();
+}
+async function fxMic(L) {
+  if (L.mic) { L.audio?.resume().catch(() => {}); return true; }
+  if (L.micWait) return L.micWait;
+  L.micWait = (async () => {
+    try {
+      const audio = new AudioContext(); audio.resume().catch(() => {});
+      let mic;
+      try { mic = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: false, autoGainControl: false }, video: false }); } catch (e) { audio.close().catch(() => {}); throw e; }
+      if (fxLive !== L) { mic.getTracks().forEach(t => t.stop()); audio.close().catch(() => {}); return false; }
+      L.mic = mic; L.audio = audio; L.analyser = audio.createAnalyser(); L.analyser.fftSize = 1024; audio.createMediaStreamSource(mic).connect(L.analyser);
+      L.micState = ''; return true;
+    } catch (_) { L.micState = 'error'; return false; }
+    finally { L.micWait = null; }
+  })();
+  return L.micWait;
+}
+function fxQuietSpeech(L) { const r = L.speech; L.speech = null; L.speechOk = false; if (r) { r.onend = r.onresult = r.onerror = null; try { r.abort(); } catch (_) {} } }
+/* word listening uses the browser's own speech service */
+function fxListen(L) {
+  fxQuietSpeech(L);
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR || LS.get('sayok', null) !== true) return;
+  const r = new SR(); r.lang = 'en-AU'; r.continuous = true; r.interimResults = true;
+  let from = 0;
+  r.onresult = e => {
+    if (fxLive !== L || !L.running || fxNow().id !== 'say') return;
+    let said = ''; for (let i = Math.max(from, e.resultIndex); i < e.results.length; i++) said += ' ' + e.results[i][0].transcript;
+    if (said.trim() && fxNow().hear(L.state, said.trim())) from = e.results.length;
+  };
+  r.onerror = e => { if (e.error !== 'no-speech' && e.error !== 'aborted') { L.speechOk = false; r.onend = null; } };
+  r.onend = () => { from = 0; if (fxLive === L && L.speech === r && L.running && !L.state.done) try { r.start(); } catch (_) {} };
+  try { r.start(); L.speech = r; L.speechOk = true; } catch (_) {}
+}
+function fxPlay() {
+  const L = fxLive, fx = fxNow(); if (!L || !fx.game) return;
+  L.state = { ...fx.start(), time: 0 }; L.running = true;
+  if (fx.mic) fxMic(L);
+  if (fx.speech) fxListen(L);
+}
+function fxChoose(id, tapped) {
+  const L = fxLive, s = snap; if (!L || !s || s.recording) return;
+  const fx = FX.find(f => f.id === id) || FX[0];
+  if (fx.speech && tapped && LS.get('sayok', null) === null && (window.SpeechRecognition || window.webkitSpeechRecognition))
+    LS.set('sayok', confirm('“Say it!” can check your words using your browser’s speech service, which sends the microphone sound to the browser maker (such as Google or Apple).\n\nOK = let it listen. Cancel = play by tapping instead.'));
+  s.fx = fx.id; L.running = false; L.state = fx.game ? { ...fx.start(), time: 0 } : {};
+  fxQuietSpeech(L);
+  if (fx.face) fxFace(L);
+  if (fx.mic && tapped) fxMic(L);
+  fxBarPaint();
+}
+function fxBarPaint() {
+  const bar = $('#fxBar'), s = snap, on = !!(s && s.camera && fxLive && !s.recording);
+  bar.classList.toggle('hidden', !on); if (!on) return;
+  const chip = f => `<button class="fxchip ${f.id === (s.fx || 'none') ? 'on' : ''}" data-fx="${f.id}"><span>${f.icon}</span><small>${esc(f.name)}</small></button>`;
+  const keep = bar.querySelector('.fxscroll')?.scrollLeft || 0;
+  bar.innerHTML = `<div class="fxscroll">${FX.filter(f => !f.game).map(chip).join('')}<b>🎮</b>${FX.filter(f => f.game).map(chip).join('')}</div>`;
+  bar.querySelector('.fxscroll').scrollLeft = keep;
+  bar.querySelectorAll('[data-fx]').forEach(b => b.onclick = () => fxChoose(b.dataset.fx, true));
+}
+/* photo: the full-size camera picture with whatever effect is on it */
+function fxPhoto() {
+  const L = fxLive, v = L?.video; if (!v?.videoWidth) return null;
+  const k = fxCrop(v), cv = document.createElement('canvas'); cv.width = Math.round(k.w); cv.height = Math.round(k.h);
+  fxRender(L, cv.getContext('2d'), cv.width, cv.height, performance.now(), 0, false);
+  return cv;
+}
+/* video: record the effect picture, with sound from the microphone */
+async function fxRecord() {
+  const L = fxLive, s = snap; if (!L || !s || s.busy || s.recStarting) return;
+  if (L.rec) { if (L.rec.recorder.state === 'recording') L.rec.recorder.stop(); return; }
+  if (shotLimit() <= s.shots.length) return;
+  const mime = videoMime();
+  if (!mime || !L.canvas.captureStream) return alert('This browser can’t record video here. Use “Photo or video” instead.');
+  s.recStarting = true;
+  try {
+    const sound = await fxMic(L);
+    if (fxLive !== L) return;
+    const stream = L.canvas.captureStream(30);
+    if (sound) L.mic.getAudioTracks().forEach(t => stream.addTrack(t.clone()));
+    const size = SMALL_VIDEO;
+    const recorder = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: size.vbps, audioBitsPerSecond: size.abps });
+    const chunks = [], rec = { recorder, stream, started: performance.now(), poster: null, discard: false };
+    recorder.ondataavailable = e => { if (e.data.size) chunks.push(e.data); };
+    recorder.onstop = () => {
+      stream.getTracks().forEach(t => t.stop());
+      if (rec.discard || snap !== s) return;
+      const seconds = Math.min(VIDEO_MAX_SEC, (performance.now() - rec.started) / 1000), type = mime.split(';')[0];
+      L.rec = null; s.recording = false;
+      const blob = new Blob(chunks, { type });
+      if (!blob.size) { $('#snapErr').textContent = 'Nothing was recorded. Try again.'; return startCam(); }
+      const file = new File([blob], 'camera.' + (type.includes('mp4') ? 'mp4' : 'webm'), { type });
+      s.shots.push({ file, url: URL.createObjectURL(file), cap: '', fit: false, video: true, seconds, layers: [], ready: { poster: rec.poster || fxPhoto() } });
+      showShot(s.shots.length - 1);
+    };
+    if (fxNow().game) fxPlay();
+    recorder.start(1000);
+    L.rec = rec; s.recording = true; $('#snapErr').textContent = '';
+    camButtons(true); paintSnap();
+  } catch (e) { $('#snapErr').textContent = 'Couldn’t start recording. ' + (e.message || ''); }
+  finally { s.recStarting = false; }
+}
+function fxRecTick(L) {
+  const sec = (performance.now() - L.rec.started) / 1000, el = $('#recTime');
+  if (el) el.textContent = mmss(Math.floor(sec)) + ' / ' + mmss(VIDEO_MAX_SEC);
+  if (!L.rec.poster && sec > 0.7) { const p = document.createElement('canvas'); p.width = L.canvas.width; p.height = L.canvas.height; p.getContext('2d').drawImage(L.canvas, 0, 0); L.rec.poster = p; }
+  if (sec >= VIDEO_MAX_SEC && L.rec.recorder.state === 'recording') L.rec.recorder.stop();
+}
+document.addEventListener('visibilitychange', () => { if (document.hidden && fxLive?.rec?.recorder.state === 'recording') fxLive.rec.recorder.stop(); });
 
 
 /* ================================================================
