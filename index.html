@@ -567,6 +567,16 @@ html[data-theme=light]{--bg:#f4f5f7;--panel:#fff;--text:#1c1e21;--muted:#6b7280;
 #svStage .q{position:absolute;right:10px;top:8px;background:rgba(0,0,0,.6);border-radius:999px;font-size:11px;padding:2px 9px}
 #svFoot{display:flex;align-items:center;gap:10px;padding:12px 14px calc(14px + env(safe-area-inset-bottom))}
 #svCap{flex:1;min-width:0;white-space:pre-wrap;overflow-wrap:anywhere;max-height:80px;overflow-y:auto}
+/* story text boxes + hide-from picker */
+#snapTextRow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+#snapTextRow input{flex:1 1 100%}
+#snapTextRow button.on{outline:3px solid var(--accent)}
+.tw{background:#fff;color:#000;border:1px solid #000}.tb{background:#000;color:#fff;border:1px solid #fff}
+.stext{position:absolute;left:50%;transform:translate(-50%,-50%);max-width:88%;width:max-content;padding:6px 12px;border-radius:8px;font:600 18px/1.35 sans-serif;text-align:center;white-space:pre-wrap;overflow-wrap:anywhere;z-index:2;pointer-events:none}
+#snapStage{position:relative}
+#hideList{max-height:45vh;overflow-y:auto;margin:8px 0}
+#hideList label{display:flex;gap:10px;align-items:center;padding:8px 2px}
+#hideList input{width:auto}
 /* admin: data usage */
 .usset{display:flex;gap:14px;flex-wrap:wrap;margin-bottom:12px;font-size:13px;color:var(--muted)}
 .usset label{display:flex;align-items:center;gap:6px}
@@ -759,6 +769,12 @@ html[data-theme=light]{--bg:#f4f5f7;--panel:#fff;--text:#1c1e21;--muted:#6b7280;
     <div class="row2" id="snapCamBtns"></div>
     <div id="snapShareBox" class="hidden">
       <textarea id="snapCap" rows="2" maxlength="500" placeholder="Add a caption (optional)" style="margin-top:12px;resize:vertical"></textarea>
+      <div id="snapTextRow">
+        <input id="snapText" maxlength="120" placeholder="Text on the picture (optional)">
+        <button type="button" class="btn small tw" data-style="w">White box</button>
+        <button type="button" class="btn small tb" data-style="b">Black box</button>
+        <select id="snapPos" aria-label="Text position" style="width:auto"><option value="15">Top</option><option value="50">Middle</option><option value="80">Bottom</option></select>
+      </div>
       <div class="row2"><button class="btn ghost" id="snapRetake">Retake</button><button class="btn" id="snapShare">Share</button></div>
     </div>
     <div class="err" id="snapErr"></div>
@@ -5315,7 +5331,7 @@ const VIDEO_MAX_SEC = 60, VIDEO_SIDE = 1280, VIDEO_BPS = 2000000, AUDIO_BPS = 96
 const VIDEO_PICK_MAX = 500 * 1048576, VIDEO_SEND_MAX = 25 * 1048576, VIDEO_KEEP = 12;     // KEEP = friends' videos saved on this device
 const isVideoFile = f => /^video\//.test(f.type) || /\.(mp4|mov|m4v|webm)$/i.test(f.name || '');
 const mmss = s => Math.floor(s / 60) + ':' + String(Math.round(s) % 60).padStart(2, '0');
-const POST_COLS = 'id,author_id,kind,is_public,media,seconds,caption,local_day,created_at,expires_at,profiles:author_id(id,username,display_name,avatar_url),post_likes(user_id),post_comments(count)';
+const POST_COLS = 'id,author_id,kind,is_public,overlay,media,seconds,caption,local_day,created_at,expires_at,profiles:author_id(id,username,display_name,avatar_url),post_likes(user_id),post_comments(count)';
 const PAGE = 8;
 
 let stories = [], posts = [], moreposts = false, myDays = new Set(), reported = new Set();
@@ -5354,7 +5370,7 @@ function ago(ts) {
 }
 function feedError(error) {
   if (!error) return '';
-  if (/PGRST20[05]|42P01/.test(error.code || '') || /schema cache|does not exist/i.test(error.message || '')) return 'The feed needs setting up. Run the newest posts-setup.sql in Supabase (SQL Editor), then tap ↻.';
+  if (/PGRST20[05]|42P01/.test(error.code || '') || /schema cache|does not exist/i.test(error.message || '')) return 'The feed needs setting up. Run the newest posts-setup.sql, then story-setup.sql, in Supabase (SQL Editor), then tap ↻.';
   if (/banned/i.test(error.message || '')) return 'You can’t do that while banned.';
   if (/story full/i.test(error.message || '')) return 'Your story is already full (' + STORY_MAX + '). Delete one, or wait for one to expire.';
   if (/daily limit/i.test(error.message || '')) return 'You’ve hit today’s posting limit. Try again tomorrow.';
@@ -5620,7 +5636,7 @@ function paintPosts() {
 function paintFoot() {
   const m = LS.get('feedmeter', { server: 0, direct: 0 });
   const f = n => n ? fmtSize(n) : '0 KB';
-  $('#feedFoot').innerHTML = `${feedLoadedAt ? 'List checked ' + ago(feedLoadedAt) + '. Tap ↻ to check for new posts.<br>' : ''}This month on this device: <b>${f(m.server)}</b> feed data from Supabase · <b>${f(m.direct)}</b> sent device to device (free)<br><b>Posts</b>: anyone on Chatterbox can see them. <b>Stories</b>: only your contacts.`;
+  $('#feedFoot').innerHTML = `${feedLoadedAt ? 'List checked ' + ago(feedLoadedAt) + '. Tap ↻ to check for new posts.<br>' : ''}This month on this device: <b>${f(m.server)}</b> feed data from Supabase · <b>${f(m.direct)}</b> sent device to device (free)<br><b>Posts</b>: anyone on Chatterbox can see them. <b>Stories</b>: everyone, except people you hide them from.`;
 }
 function paintFeed() { if (!me) return; paintStoryRow(); paintDaily(); paintPosts(); paintFoot(); paintFeedDot(); }
 
@@ -5764,6 +5780,7 @@ function openStory(uid) {
   viewer.raf = requestAnimationFrame(storyTick);
 }
 function closeStory() {
+  viewer?.textWatch?.disconnect();
   if (!viewer) return;
   closeSheet();
   cancelAnimationFrame(viewer.raf); viewer.video?.pause(); viewer = null;
@@ -5795,6 +5812,11 @@ async function showStory() {
   }
   paintStoryLike(s);
   const stage = $('#svStage'); stage.innerHTML = '<span>Loading…</span>';
+  // keep the text box on top while the preview, sharp photo or video loads
+  viewer.textWatch?.disconnect();
+  viewer.textWatch = new MutationObserver(() => { if (!stage.querySelector('.stext')) putStoryText(stage, s.overlay); });
+  viewer.textWatch.observe(stage, { childList: true });
+  putStoryText(stage, s.overlay);
   const live = () => viewer && viewer.token === token;
   const show = (src, sharp) => { stage.innerHTML = `<img src="${esc(src)}" alt="Story"><span class="q">${sharp ? 'HD' : 'Preview'}</span>`; viewer.ready = true; markSeen(s.id); };
   if (s.media === 'video') return showStoryVideo(s, token);
@@ -5906,10 +5928,8 @@ function paintSnap() {
   $('#kindStory').classList.toggle('on', story);
   $('#kindPost').classList.toggle('on', !story);
   $('#snapTitle').textContent = story ? 'Add to your story' : 'New post';
-  const c = contacts.length;
   $('#snapWho').innerHTML = (!story ? '🌐 <b>Anyone on Chatterbox</b> can see this post, including people you don’t know.'
-    : c ? `👥 Only the <b>${c}</b> ${c === 1 ? 'person' : 'people'} in your contacts can see your story.`
-    : '👥 You have no contacts yet, so only you will see your story. Add friends in the <b>People</b> tab.') + ' Location data is removed from photos and videos.';
+    : '🌐 <b>Everyone on Chatterbox</b> can see your story, including people you don’t know. You can hide it from people when you tap Share.') + ' Location data is removed from photos and videos.';
   $('#snapCount').textContent = story ? `Your story: ${Math.min(STORY_MAX, s.used + n)} of ${STORY_MAX}` : 'A post is one photo or video.';
   const tray = $('#snapTray');
   tray.classList.toggle('hidden', !story || !n);
@@ -5923,7 +5943,30 @@ function paintSnap() {
   if (!s.busy) $('#snapShare').textContent = n > 1 ? `Share all ${n}` : 'Share';
   $('#snapRetake').textContent = s.shots[s.sel]?.video ? 'Replace' : 'Retake';
   $('#snapFile').multiple = story;
+  paintSnapText();
 }
+function paintSnapText() {
+  const s = snap; if (!s) return;
+  const x = s.shots[s.sel], story = s.kind === 'story';
+  $('#snapTextRow').classList.toggle('hidden', !story);
+  $('#snapStage .stext')?.remove();
+  if (!x) return;
+  $('#snapTextRow').querySelectorAll('[data-style]').forEach(b => b.classList.toggle('on', b.dataset.style === (x.style || 'w')));
+  $('#snapPos').value = x.y || 80;
+  if (story && !s.camera) putStoryText($('#snapStage'), overlayOf(x));
+}
+const overlayOf = x => (x.text || '').trim() ? { t: x.text.trim(), s: x.style || 'w', y: +(x.y || 80) } : null;
+function putStoryText(box, o) {
+  box.querySelector('.stext')?.remove();
+  if (!o || !o.t) return;
+  const d = document.createElement('div');
+  d.className = 'stext ' + (o.s === 'b' ? 'tb' : 'tw'); d.style.top = (+o.y || 80) + '%'; d.textContent = o.t;
+  box.appendChild(d);
+}
+function setShotText(key, value) { const x = snap?.shots[snap.sel]; if (x && !snap.busy) { x[key] = value; paintSnapText(); } }
+$('#snapText').oninput = e => setShotText('text', e.target.value);
+$('#snapPos').onchange = e => setShotText('y', +e.target.value);
+$('#snapTextRow').querySelectorAll('[data-style]').forEach(b => b.onclick = () => setShotText('style', b.dataset.style));
 function setKind(kind) {
   const s = snap; if (!s || s.busy || s.kind === kind) return;
   if (kind === 'post' && s.shots.length > 1) { $('#snapErr').textContent = 'A post is one photo or video. Remove the others first.'; return; }
@@ -5973,6 +6016,7 @@ function showShot(i) {
   $('#snapStage').innerHTML = x.video ? `<video src="${x.url}#t=0.1" controls playsinline preload="metadata" class="fit"></video>${x.seconds > VIDEO_MAX_SEC ? `<span class="trim">Only the first ${VIDEO_MAX_SEC} seconds will be shared</span>` : ''}`
     : `<img src="${x.url}" alt="Your photo" class="${x.fit ? 'fit' : ''}">`;
   $('#snapCap').value = x.cap;
+  $('#snapText').value = x.text || '';
   paintSnap();
 }
 async function addShots(files, fit) {
@@ -6123,7 +6167,7 @@ async function prepareVideo(file, audio, onPct, cancelled) {
     dropVideo(v);
   }
 }
-async function uploadShot(kind, shot, caption, audio, say, cancelled) {
+async function uploadShot(kind, shot, caption, audio, say, cancelled, hidden) {
   const id = crypto.randomUUID(), path = postPath(id);
   try {
     let sharp, preview, extra = {}, silent = false;
@@ -6141,7 +6185,13 @@ async function uploadShot(kind, shot, caption, audio, say, cancelled) {
     if (cancelled()) throw new Error('cancelled');
     const saved = await saveMine(path, sharp);
     if (!saved && shot.video && !confirm('This browser couldn’t save the video, so friends can only watch it until you close or refresh this tab. Share anyway?')) throw new Error('Video not shared.');
-    const { error } = await sb.from('posts').insert({ id, author_id: me.id, kind, is_public: kind === 'post', caption, local_day: dayStr(), ...extra });
+    // the hidden list is saved BEFORE the story, so it is never visible to those people
+    if (hidden?.length) {
+      const { error: eh } = await sb.from('post_hidden').insert(hidden.map(user_id => ({ post_id: id, author_id: me.id, user_id })));
+      if (eh) throw new Error('Couldn’t hide your story from those people, so it was not shared. Run story-setup.sql in Supabase.');
+    }
+    const overlay = kind === 'story' ? overlayOf(shot) : null;
+    const { error } = await sb.from('posts').insert({ id, author_id: me.id, kind, is_public: true, caption, local_day: dayStr(), ...(overlay ? { overlay } : {}), ...extra });
     if (error) throw error;
     const { error: e2 } = await sb.from('post_previews').insert({ post_id: id, data: preview });
     if (e2) { await sb.from('posts').delete().eq('id', id); throw e2; }
@@ -6155,6 +6205,15 @@ async function sharePhoto() {
   for (let i = 0; i < s.shots.length; i++) {
     const text = s.shots[i].cap.trim();
     if (text && cleanOrBlock(text) === null) return showShot(i);
+    const onPic = (s.shots[i].text || '').trim();
+    if (s.kind === 'story' && onPic && cleanOrBlock(onPic) === null) return showShot(i);
+  }
+  let hidden = [];
+  if (s.kind === 'story') {
+    s.busy = true;                       // stops edits while the question is open
+    hidden = await askHidden();
+    s.busy = false;
+    if (hidden === null || snap !== s) return;
   }
   s.busy = true;
   const btn = $('#snapShare'), kind = s.kind, total = s.shots.length;
@@ -6174,7 +6233,7 @@ async function sharePhoto() {
     const label = total > 1 ? `Sharing ${done + 1} of ${total}…` : 'Sharing…';
     btn.textContent = label;
     try {
-      const r = await uploadShot(kind, x, x.cap.trim(), audio, t => { if (snap === s) btn.textContent = t + (total > 1 ? ` (${done + 1} of ${total})` : ''); }, () => snap !== s);
+      const r = await uploadShot(kind, x, x.cap.trim(), audio, t => { if (snap === s) btn.textContent = t + (total > 1 ? ` (${done + 1} of ${total})` : ''); }, () => snap !== s, hidden);
       lostSound = lostSound || r.silent;
     } catch (e) { failed = e; break; }
     done++; URL.revokeObjectURL(x.url); s.shots.shift();
@@ -6196,6 +6255,40 @@ async function sharePhoto() {
   if (done) await refreshFeed();
 }
 $('#snapShare').onclick = sharePhoto;
+
+/* asks who should NOT see the story. Resolves to a list of ids, or null if cancelled */
+function askHidden() {
+  return new Promise(resolve => {
+    const picked = new Set();
+    openModal(`<h3>Is there anyone you don’t want to see this?</h3>
+      <input id="hideFind" placeholder="Search anyone by name">
+      <div id="hideList"></div>
+      <div class="row2"><button class="btn ghost" id="hideCancel">Cancel</button><button class="btn" id="hideSend"></button></div>`);
+    const list = $('#hideList'), find = $('#hideFind'), send = $('#hideSend'), wrap = $('#modalWrap');
+    const known = new Map(contacts.map(c => [c.id, c]));
+    const label = () => send.textContent = picked.size ? `Send, hide from ${picked.size}` : 'No, send to everyone';
+    const paint = people => {
+      list.innerHTML = people.map(p => `<label><input type="checkbox" value="${esc(p.id)}" ${picked.has(p.id) ? 'checked' : ''}><span>${esc(p.display_name)} <small>@${esc(p.username)}</small></span></label>`).join('') || '<small>No one found.</small>';
+      list.querySelectorAll('input').forEach(c => c.onchange = () => { c.checked ? picked.add(c.value) : picked.delete(c.value); label(); });
+    };
+    let run = 0;
+    find.oninput = async () => {
+      const mine = ++run, q = find.value.trim().replace(/[^\p{L}\p{N} _-]/gu, '');
+      if (!q) return paint([...known.values()]);
+      const { data } = await sb.from('profiles').select('id,username,display_name').or(`username.ilike.*${q}*,display_name.ilike.*${q}*`).neq('id', me.id).limit(25);
+      if (mine !== run) return;
+      (data || []).forEach(p => known.set(p.id, p));
+      paint(data || []);
+    };
+    // closing the box any other way counts as cancel, so nothing is sent by accident
+    const watch = new MutationObserver(() => { if (wrap.classList.contains('hidden') || !send.isConnected) done(null); });
+    const done = result => { watch.disconnect(); if (send.isConnected) closeModal(); resolve(result); };
+    watch.observe(wrap, { attributes: true, childList: true, subtree: true });
+    $('#hideCancel').onclick = () => done(null);
+    send.onclick = () => done([...picked]);
+    paint([...known.values()]); label();
+  });
+}
 
 /* ---------- daily reminder ---------- */
 const remindCfg = () => Object.assign({ on: true, at: '17:00' }, LS.get('remind', {}));
