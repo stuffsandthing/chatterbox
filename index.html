@@ -2861,12 +2861,30 @@ function cleanNode(node) {
     return;
   }
 
-  // Allow any website, but only HTTP or HTTPS.
   if (!['https:', 'http:'].includes(url.protocol)) {
     ch.remove();
     return;
   }
 
+  const originalWidth = parseInt(ch.getAttribute('width')) || 560;
+  const originalHeight = parseInt(ch.getAttribute('height')) || 315;
+
+  [...ch.attributes].forEach(a => ch.removeAttribute(a.name));
+
+  ch.setAttribute('src', url.href);
+  ch.setAttribute('title', 'Embedded content');
+  ch.setAttribute('loading', 'lazy');
+  ch.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-forms allow-popups');
+  ch.setAttribute('allowfullscreen', '');
+
+  ch.style.width = '100%';
+  ch.style.maxWidth = originalWidth + 'px';
+  ch.style.height = `min(${originalHeight}px, 75vh)`;
+  ch.style.aspectRatio = `${originalWidth} / ${originalHeight}`;
+  ch.style.border = '0';
+
+  return;
+}
   [...ch.attributes].forEach(a => ch.removeAttribute(a.name));
 
   ch.setAttribute('src', url.href);
