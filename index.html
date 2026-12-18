@@ -2828,8 +2828,12 @@ const saveArchived = () => LS.set('archived', [...archived]);
 const saveForced = () => LS.set('forced', [...forcedUnread]);
 
 /* ---------- safe message HTML (fixes: messages could carry scripts) ---------- */
-const SAFE_TAGS = new Set(['B', 'I', 'U', 'S', 'STRONG', 'EM', 'DEL', 'STRIKE', 'BR', 'CODE', 'PRE', 'A', 'IMG', 'SPAN']);
-const DROP_TAGS = new Set(['SCRIPT', 'STYLE', 'IFRAME', 'OBJECT', 'EMBED', 'LINK', 'META', 'SVG', 'MATH', 'FORM', 'INPUT', 'BUTTON', 'TEXTAREA', 'SELECT', 'VIDEO', 'AUDIO', 'SOURCE', 'BASE', 'TEMPLATE', 'NOSCRIPT', 'FRAME', 'FRAMESET']);
+const SAFE_TAGS = new Set([
+  'B', 'I', 'U', 'S', 'STRONG', 'EM', 'DEL',
+  'STRIKE', 'BR', 'CODE', 'PRE', 'A', 'IMG',
+  'SPAN', 'IFRAME'
+]);
+const DROP_TAGS = new Set(['SCRIPT', 'STYLE', 'OBJECT', 'EMBED', 'LINK', 'META', 'SVG', 'MATH', 'FORM', 'INPUT', 'BUTTON', 'TEXTAREA', 'SELECT', 'VIDEO', 'AUDIO', 'SOURCE', 'BASE', 'TEMPLATE', 'NOSCRIPT', 'FRAME', 'FRAMESET']);
 function cleanNode(node) {
   [...node.childNodes].forEach(ch => {
     if (ch.nodeType === 3) return;
@@ -2846,6 +2850,32 @@ function cleanNode(node) {
       ch.setAttribute('style', 'cursor:zoom-in');
       return;
     }
+    if (tag === 'IFRAME') {
+  const rawSrc = ch.getAttribute('src') || '';
+
+  let url;
+  try {
+    url = new URL(rawSrc);
+  } catch (_) {
+    ch.remove();
+    return;
+  }
+
+  // Allow any website, but only HTTP or HTTPS.
+  if (!['https:', 'http:'].includes(url.protocol)) {
+    ch.remove();
+    return;
+  }
+
+  [...ch.attributes].forEach(a => ch.removeAttribute(a.name));
+
+  ch.setAttribute('src', url.href);
+  ch.setAttribute('title', 'Embedded content');
+  ch.setAttribute('loading', 'lazy');
+  ch.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-forms allow-popups');
+  ch.setAttribute('allowfullscreen', '');
+  return;
+}
     if (tag === 'A') {
       const href = ch.getAttribute('href') || '';
       [...ch.attributes].forEach(a => ch.removeAttribute(a.name));
