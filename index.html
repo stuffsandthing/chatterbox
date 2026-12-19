@@ -2885,15 +2885,6 @@ function cleanNode(node) {
 
   return;
 }
-  [...ch.attributes].forEach(a => ch.removeAttribute(a.name));
-
-  ch.setAttribute('src', url.href);
-  ch.setAttribute('title', 'Embedded content');
-  ch.setAttribute('loading', 'lazy');
-  ch.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-forms allow-popups');
-  ch.setAttribute('allowfullscreen', '');
-  return;
-}
     if (tag === 'A') {
       const href = ch.getAttribute('href') || '';
       [...ch.attributes].forEach(a => ch.removeAttribute(a.name));
